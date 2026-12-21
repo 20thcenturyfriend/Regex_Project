@@ -4,9 +4,6 @@ using System.Text.RegularExpressions;
 
 while (true)
 {
-    // Manual line of text as input
-    // string text = "This is a test published report for our customers. The product brochure is a part of the public announcement";
-
     // Asks user for file input. Keep asking until a valid type is entered
     string filePath = "";
     while (true)
