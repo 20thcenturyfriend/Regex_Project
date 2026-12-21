@@ -45,7 +45,6 @@ while (true)
 
     // Read the file contents and stores it in the text variable
     string text = File.ReadAllText(filePath);
-    Console.WriteLine("Analyzing file beep boop...\n");
 
     // Define patterns. Find keywords for each data classification level
     string publicPattern = @"\b(press release|public announcement|published report|product brochure)\b";
@@ -91,14 +90,14 @@ while (true)
     // Display results and indicators
     Console.WriteLine("***CLASSIFICATION RESULTS***");
     Console.WriteLine("\nSuggested Sensitivity Level: " + level);
-    Console.WriteLine("\nDetected Indicators:");
+    Console.WriteLine("\nDetected Content Indicators:");
     void PrintMatches(string category, MatchCollection matches)
     {
         Console.WriteLine("\n" + category + ":");
 
         if (matches.Count == 0)
         {
-            Console.WriteLine("- None detected");
+            Console.WriteLine("- N/A");
         }
         else
         {
