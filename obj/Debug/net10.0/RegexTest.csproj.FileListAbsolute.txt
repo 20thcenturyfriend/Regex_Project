@@ -1,0 +1,17 @@
+D:\GitHub\Regex_Project\bin\Debug\net10.0\RegexTest.exe
+D:\GitHub\Regex_Project\bin\Debug\net10.0\RegexTest.deps.json
+D:\GitHub\Regex_Project\bin\Debug\net10.0\RegexTest.runtimeconfig.json
+D:\GitHub\Regex_Project\bin\Debug\net10.0\RegexTest.runtimeconfig.dev.json
+D:\GitHub\Regex_Project\bin\Debug\net10.0\RegexTest.dll
+D:\GitHub\Regex_Project\bin\Debug\net10.0\RegexTest.pdb
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.GeneratedMSBuildEditorConfig.editorconfig
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.AssemblyInfoInputs.cache
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.AssemblyInfo.cs
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.csproj.CoreCompileInputs.cache
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.sourcelink.json
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.dll
+D:\GitHub\Regex_Project\obj\Debug\net10.0\refint\RegexTest.dll
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.pdb
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.genruntimeconfig.cache
+D:\GitHub\Regex_Project\obj\Debug\net10.0\ref\RegexTest.dll
+D:\GitHub\Regex_Project\obj\Debug\net10.0\RegexTest.csproj.Up2Date

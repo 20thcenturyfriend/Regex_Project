@@ -8,8 +8,7 @@ while (true)
     string filePath = "";
     while (true)
     {
-        Console.Write("\n");
-        Console.Write("Enter the path to your .txt file (or type 'exit' to quit): ");
+        Console.Write("\nEnter the path to your .txt file (or type 'exit' to quit): ");
         filePath = Console.ReadLine() ?? "";
         filePath = filePath.Trim().Trim('"');
 
@@ -53,8 +52,7 @@ while (true)
     string internalPattern = @"\b(internal memo|staff notice|internal procedure|meeting notes)\b";
     string confidentialPattern = @"\b(salary|customer records|supplier pricing|financial forecasts|non-public contracts)\b";
 
-    string restrictedPattern = @"\b(password|passcode|API[_ -]?key|API secret|access token|authentication token|private key)\b\s*[:=]\s*[""']?[A-Za-z0-9_./+=-]{6,}";
-    string restrictedReviewPattern = @"\b(password security|biometric data|biometric identifiers|health records|government-issued ID|national ID number)\b";
+    string restrictedPattern = @"\b(password|passcode|biometric data|biometric identifiers|health records|government-issued ID|national ID number|API[_ -]?key|API secret|access token|authentication token|private key)\b\s*[:=]\s*[""']?[A-Za-z0-9_./+=-]{6,}";
     string emailPattern = @"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b";
     string phonePattern = @"(?<!\w)(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?)?\d{3,4}[-.\s]?\d{3,4}(?!\w)";
 
@@ -64,13 +62,12 @@ while (true)
     MatchCollection confidentialMatches = Regex.Matches(text, confidentialPattern, RegexOptions.IgnoreCase);
 
     MatchCollection restrictedMatches = Regex.Matches(text, restrictedPattern, RegexOptions.IgnoreCase);
-    MatchCollection restrictedReviewMatches = Regex.Matches(text, restrictedReviewPattern, RegexOptions.IgnoreCase);
     MatchCollection emailMatches = Regex.Matches(text, emailPattern);
     MatchCollection phoneMatches = Regex.Matches(text, phonePattern);
 
     // Determine sensitivity level. Also ensures that once a higher level is found, the program doesn't select a lower one
     string level;
-    if (restrictedMatches.Count > 0)
+    if (restrictedMatches.Count > 0 || emailMatches.Count > 0 || phoneMatches.Count > 0)
     {
         level = "**RESTRICTED**";
     }
@@ -116,7 +113,6 @@ while (true)
     PrintMatches("Confidential", confidentialMatches);
 
     PrintMatches("Restricted", restrictedMatches);
-    PrintMatches("Restricted / Review Required", restrictedReviewMatches);
     PrintMatches("Possible Email Addresses", emailMatches);
     PrintMatches("Possible Phone Numbers", phoneMatches);
 
