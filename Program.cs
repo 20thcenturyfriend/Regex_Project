@@ -149,7 +149,7 @@ static string ReadDocumentText(string filePath)
         return File.ReadAllText(filePath);
     }
 
-    // Modern Word document (.docx)
+    // .docx
     else if (extension == ".docx")
     {
         using FileStream stream = File.OpenRead(filePath);
@@ -160,6 +160,6 @@ static string ReadDocumentText(string filePath)
 
     else
     {
-        throw new NotSupportedException("This file format is not supported.");
+        throw new NotSupportedException("This file format is not supported");
     }
 }
