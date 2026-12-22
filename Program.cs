@@ -1,6 +1,8 @@
 ﻿using System;
 using System.IO;
 using System.Text.RegularExpressions;
+using NPOI.XWPF.UserModel;
+using NPOI.XWPF.Extractor;
 
 while (true)
 {
@@ -33,15 +35,26 @@ while (true)
         break;
     }
 
-    // Check file extension **.txt only**
-    if (!Path.GetExtension(filePath).Equals(".txt", StringComparison.OrdinalIgnoreCase))
+    // Check file extension **.txt or .docx only**
+    string extension = Path.GetExtension(filePath).ToLower();
+    if (extension != ".txt" && extension != ".docx")
     {
-        Console.WriteLine("Error: .txt files only please x_x");
-        return;
+        Console.WriteLine("Error: .txt or .docx files only please x_x");
+        continue;
     }
 
     // Read the file contents and stores it in the text variable
-    string text = File.ReadAllText(filePath);
+    string text;
+    try
+    {
+        text = ReadDocumentText(filePath);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine("\nError reading document: " + ex.Message);
+        Console.WriteLine("Try another file");
+        continue;
+    }
 
     // Define patterns. Find basic keywords for each data classification level. For restricted, terms that are possibly email or phone numbers are also considered
     string publicPattern = @"\b(press release|public announcement|published report|product brochure)\b";
@@ -120,7 +133,33 @@ while (true)
     string choice = Console.ReadLine() ?? "";
     if (!choice.Equals("Y", StringComparison.OrdinalIgnoreCase))
     {
-        Console.WriteLine("\nI'm out. Shutting down...");
+        Console.WriteLine("\nShutting down...");
         break;
+    }
+}
+
+
+static string ReadDocumentText(string filePath)
+{
+    string extension = Path.GetExtension(filePath).ToLower();
+
+    // .txt
+    if (extension == ".txt")
+    {
+        return File.ReadAllText(filePath);
+    }
+
+    // Modern Word document (.docx)
+    else if (extension == ".docx")
+    {
+        using FileStream stream = File.OpenRead(filePath);
+        using XWPFDocument document = new XWPFDocument(stream);
+        XWPFWordExtractor extractor = new XWPFWordExtractor(document);
+        return extractor.Text;
+    }
+
+    else
+    {
+        throw new NotSupportedException("This file format is not supported.");
     }
 }
