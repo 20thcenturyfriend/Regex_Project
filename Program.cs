@@ -1,8 +1,12 @@
 ﻿using System;
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 using NPOI.XWPF.UserModel;
 using NPOI.XWPF.Extractor;
+
+Console.OutputEncoding = Encoding.UTF8;
+Console.InputEncoding = Encoding.UTF8;
 
 while (true)
 {
@@ -42,6 +46,7 @@ while (true)
     try
     {
         text = ReadDocumentText(filePath);
+        text = text.Normalize(NormalizationForm.FormC);
     }
     catch (Exception ex)
     {
@@ -53,53 +58,48 @@ while (true)
 
     #region Content indicators
     // Define patterns. Find basic keywords for each data classification level
-    string publicPattern = @"\b(press release|public announcement|published report|product brochure)\b";
-    string internalPattern = @"\b(internal memo|staff notice|internal procedure|meeting notes)\b";
-    string confidentialPattern = @"\b(salary|customer records|supplier pricing|financial forecasts|non-public contracts)\b";
-    string restrictedPattern = @"\b(password|passcode|biometric data|biometric identifiers|health records|government-issued ID|national ID number|API[_ -]?key|API secret|access token|authentication token|private key)\b\s*[:=]\s*[""']?[A-Za-z0-9_./+=-]{6,}";
-    
-    // Some extra indicators. But since these don't necessarily prove the input file is Confidential, these'll be treated as supporting indicators
-    string emailPattern = @"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b";
-    string phonePattern = @"(?<!\w)(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?)?\d{3,4}[-.\s]?\d{3,4}(?!\w)";
+    string publicPattern = @"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|được phê duyệt công bố)\b";
+    string internalPattern = @"\b(tài liệu nội bộ|thông báo nhân viên|quy trình nội bộ|biên bản họp|chỉ lưu hành nội bộ|dành cho cán bộ nhân viên|thông tin nội bộ)\b";
+    string confidentialPattern = @"\b(thông tin lương|mức lương|chế độ đãi ngộ|thông tin khách hàng|dữ liệu khách hàng|thông tin liên hệ khách hàng|giá nhà cung cấp|dự báo tài chính|hợp đồng chưa công bố|hồ sơ nhân sự)\b";
+    string restrictedPattern = @"\b(mật khẩu|mã truy cập|khóa riêng|khóa bí mật|khóa API|API key|API secret|access token|authentication token)\b\s*[:=]\s*[""']?[A-Za-z0-9_./+=-]{6,}";
+    string resIdPattern = @"\b(?:số\s*)?(?:CCCD|CMND|căn cước công dân)\s*[:#-]?\s*\d{9,12}\b";
 
     // Match text, whether upper or lowercase, in each sensitivity level
     MatchCollection publicMatches = Regex.Matches(text, publicPattern, RegexOptions.IgnoreCase);
     MatchCollection internalMatches = Regex.Matches(text, internalPattern, RegexOptions.IgnoreCase);
     MatchCollection confidentialMatches = Regex.Matches(text, confidentialPattern, RegexOptions.IgnoreCase);
     MatchCollection restrictedMatches = Regex.Matches(text, restrictedPattern, RegexOptions.IgnoreCase);
-
-    MatchCollection emailMatches = Regex.Matches(text, emailPattern);
-    MatchCollection phoneMatches = Regex.Matches(text, phonePattern);
+    MatchCollection resIdMatches = Regex.Matches(text, resIdPattern, RegexOptions.IgnoreCase);
     #endregion
 
     #region Classification
     // Determine sensitivity level. Also ensures that once a higher level is found it doesn't select a lower one
     string level;
-    if (restrictedMatches.Count > 0)
+    if (restrictedMatches.Count > 0 || resIdMatches.Count > 0)
     {
-        level = "**RESTRICTED**";
+        level = "**RESTRICTED - HẠN CHẾ**";
     }
     else if (confidentialMatches.Count > 0)
     {
-        level = "**CONFIDENTIAL**";
+        level = "**CONFIDENTIAL - BẢO MẬT**";
     }
     else if (internalMatches.Count > 0)
     {
-        level = "**INTERNAL**";
+        level = "**INTERNAL - NỘI BỘ**";
     }
     else if (publicMatches.Count > 0)
     {
-        level = "**PUBLIC**";
+        level = "**PUBLIC - CÔNG KHAI**";
     }
     else
     {
-        level = "**UNCLASSIFIED**";
+        level = "**UNCLASSIFIED - KHÔNG PHÂN LOẠI**";
     }
 
     // Display results and indicators
     Console.WriteLine("***CLASSIFICATION RESULTS***");
-    Console.WriteLine("\nSuggested Sensitivity Level: " + level);
-    Console.WriteLine("\nDetected Content Indicators:");
+    Console.WriteLine("\nSuggested Sensitivity Level - Mức độ nhạy cảm được đề xuất: " + level);
+    Console.WriteLine("\nDetected Content Indicators - Chỉ số phân loại:");
     void PrintMatches(string category, MatchCollection matches)
     {
         Console.WriteLine("\n" + category + ":");
@@ -116,13 +116,11 @@ while (true)
             }
         }
     }
-    PrintMatches("Public", publicMatches);
-    PrintMatches("Internal", internalMatches);
-    PrintMatches("Confidential", confidentialMatches);
-    PrintMatches("Restricted", restrictedMatches);
-
-    PrintMatches("Possible Email Addresses", emailMatches);
-    PrintMatches("Possible Phone Numbers", phoneMatches);
+    PrintMatches("Public - Công khai", publicMatches);
+    PrintMatches("Internal - Nội bộ", internalMatches);
+    PrintMatches("Confidential - Bảo mật", confidentialMatches);
+    PrintMatches("Restricted - Hạn chế", restrictedMatches);
+    PrintMatches("Restricted Personal Identifiers", resIdMatches);
 
     Console.WriteLine("\nAll done");
 
