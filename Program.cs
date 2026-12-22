@@ -6,11 +6,12 @@ using NPOI.XWPF.Extractor;
 
 while (true)
 {
+    #region Input file
     // Ask for file input. Keep asking until a valid type is entered
     string filePath = "";
     while (true)
     {
-        Console.Write("\nEnter the path to your .txt file (or type 'exit' to quit): ");
+        Console.Write("Hi there hello. Enter the path to your .txt or .docx file (enter 'exit' to quit): ");
         filePath = Console.ReadLine() ?? "";
         filePath = filePath.Trim().Trim('"'); // In case its pasted with quotes
 
@@ -22,25 +23,18 @@ while (true)
         // Check if the file exists
         if (!File.Exists(filePath))
         {
-            Console.WriteLine("Error: Cannot find file x_x Please try again:");
+            Console.WriteLine("Error: Cannot find file x_x Try again");
             continue;
         }
-        // Check file extension
-        if (!Path.GetExtension(filePath).Equals(".txt", StringComparison.OrdinalIgnoreCase))
+        // Check file extension **.txt or .docx only**
+        string extension = Path.GetExtension(filePath).ToLower();
+        if (extension != ".txt" && extension != ".docx")
         {
-            Console.WriteLine("Error: Only .txt files are supported x_x Please try again:");
+            Console.WriteLine("Error: .txt or .docx files only please x_x");
             continue;
         }
         // Valid file found
         break;
-    }
-
-    // Check file extension **.txt or .docx only**
-    string extension = Path.GetExtension(filePath).ToLower();
-    if (extension != ".txt" && extension != ".docx")
-    {
-        Console.WriteLine("Error: .txt or .docx files only please x_x");
-        continue;
     }
 
     // Read the file contents and stores it in the text variable
@@ -51,12 +45,14 @@ while (true)
     }
     catch (Exception ex)
     {
-        Console.WriteLine("\nError reading document: " + ex.Message);
+        Console.WriteLine("\nError reading doc: " + ex.Message);
         Console.WriteLine("Try another file");
         continue;
     }
+    #endregion
 
-    // Define patterns. Find basic keywords for each data classification level. For restricted, terms that are possibly email or phone numbers are also considered
+    #region Content indicators
+    // Define patterns. Find basic keywords for each data classification level
     string publicPattern = @"\b(press release|public announcement|published report|product brochure)\b";
     string internalPattern = @"\b(internal memo|staff notice|internal procedure|meeting notes)\b";
     string confidentialPattern = @"\b(salary|customer records|supplier pricing|financial forecasts|non-public contracts)\b";
@@ -74,8 +70,10 @@ while (true)
 
     MatchCollection emailMatches = Regex.Matches(text, emailPattern);
     MatchCollection phoneMatches = Regex.Matches(text, phonePattern);
+    #endregion
 
-    // Determine sensitivity level. Also ensures that once a higher level is found, it doesn't select a lower one
+    #region Classification
+    // Determine sensitivity level. Also ensures that once a higher level is found it doesn't select a lower one
     string level;
     if (restrictedMatches.Count > 0)
     {
@@ -136,9 +134,10 @@ while (true)
         Console.WriteLine("\nShutting down...");
         break;
     }
+    #endregion
 }
 
-
+#region Handle reading docs
 static string ReadDocumentText(string filePath)
 {
     string extension = Path.GetExtension(filePath).ToLower();
@@ -163,3 +162,4 @@ static string ReadDocumentText(string filePath)
         throw new NotSupportedException("This file format is not supported");
     }
 }
+#endregion
