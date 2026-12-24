@@ -80,4 +80,4 @@ Regex pattern: Các từ khóa tìm được cho từng cấp độ
 - Số CMND
 
 Chương trình lựa chọn mức độ nhạy cảm cao nhất được phát hiện
-> VD: Nếu văn bản chứa cả từ khóa 'thông tin lương' và 'khóa API' cùng lúc, chương trình sẽ đề xuất mức Restricted thay vì Confidential
+> VD: Nếu văn bản chứa cả từ khóa 'thông tin lương' và thông tin mật khẩu có giá trị theo sau như 'Mật khẩu: Ab!123456' cùng lúc, chương trình sẽ đề xuất mức Restricted thay vì Confidential
