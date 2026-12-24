@@ -63,7 +63,7 @@ while (true)
     string publicPattern = @"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|được phê duyệt công bố)\b";
     string internalPattern = @"\b(tài liệu nội bộ|thông báo nhân viên|quy trình nội bộ|biên bản họp|chỉ lưu hành nội bộ|dành cho cán bộ nhân viên|thông tin nội bộ)\b";
     string confidentialPattern = @"\b(thông tin lương|mức lương|chế độ đãi ngộ|thông tin khách hàng|dữ liệu khách hàng|thông tin liên hệ khách hàng|giá nhà cung cấp|dự báo tài chính|hợp đồng chưa công bố|hồ sơ nhân sự)\b";
-    string restrictedPattern = @"\b(dữ liệu sinh trắc học|thông tin sinh trắc học|hồ sơ sức khỏe|bệnh án|hồ sơ bệnh án|dữ liệu y tế nhạy cảm|thông tin sức khỏe cá nhân)\b" + @"|\b(password|mật khẩu|mã truy cập|khóa riêng|khóa bí mật|khóa API|API key|API secret|access token|authentication token)\b\s*[:=]\s*[""']?[^""'\s]{6,}"; // First batch are detected by itself, second batch requires the following to match at least 6 characters, not including space or quotation marks
+    string restrictedPattern = @"\b(dữ liệu sinh trắc học|thông tin sinh trắc học|hồ sơ sức khỏe|bệnh án|hồ sơ bệnh án|dữ liệu y tế nhạy cảm|thông tin sức khỏe cá nhân)\b" + @"|\b(password|mật khẩu|mã truy cập|khóa riêng|khóa bí mật|khóa API|API key|API secret|access token|authentication token)\b\s*[:=]\s*[""']?[^""'\s]{6,}"; // First batch are detected by itself, second batch requires the following to match at least 6 characters, not including space or quotation marks, after a : or =
     string resIdPattern = @"\b(?:số\s*)?(?:CCCD|CMND|căn cước công dân)\s*[:#-]?\s*(?:\d{9}|\d{12})\b";
 
     // String of characters that are potentially passkeys or IDs, but not definitive and requires further inspection 
