@@ -15,7 +15,7 @@ while (true)
     string filePath = "";
     while (true)
     {
-        Console.Write("Hi there hello. Enter the path to your .txt or .docx file (enter 'exit' to quit): ");
+        Console.Write("Enter the path to your .txt or .docx file (enter 'exit' to quit): ");
         filePath = Console.ReadLine() ?? "";
         filePath = filePath.Trim().Trim('"'); // In case its pasted with quotes
 
@@ -61,7 +61,7 @@ while (true)
     string publicPattern = @"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|được phê duyệt công bố)\b";
     string internalPattern = @"\b(tài liệu nội bộ|thông báo nhân viên|quy trình nội bộ|biên bản họp|chỉ lưu hành nội bộ|dành cho cán bộ nhân viên|thông tin nội bộ)\b";
     string confidentialPattern = @"\b(thông tin lương|mức lương|chế độ đãi ngộ|thông tin khách hàng|dữ liệu khách hàng|thông tin liên hệ khách hàng|giá nhà cung cấp|dự báo tài chính|hợp đồng chưa công bố|hồ sơ nhân sự)\b";
-    string restrictedPattern = @"\b(mật khẩu|mã truy cập|khóa riêng|khóa bí mật|khóa API|API key|API secret|access token|authentication token)\b\s*[:=]\s*[""']?[A-Za-z0-9_./+=-]{6,}";
+    string restrictedPattern = @"\b(dữ liệu sinh trắc học|thông tin sinh trắc học|hồ sơ sức khỏe|bệnh án|hồ sơ bệnh án|dữ liệu y tế nhạy cảm|thông tin sức khỏe cá nhân|mật khẩu|mã truy cập|khóa riêng|khóa bí mật|khóa API|API key|API secret|access token|authentication token)\b\s*[""']?[^""'\s]{6,}"; // Match at least 6 chars (not whitespace or quotation marks)
     string resIdPattern = @"\b(?:số\s*)?(?:CCCD|CMND|căn cước công dân)\s*[:#-]?\s*\d{9,12}\b";
 
     // Match text, whether upper or lowercase, in each sensitivity level
