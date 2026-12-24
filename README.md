@@ -74,7 +74,7 @@ Regex pattern: Các từ khóa tìm được cho từng cấp độ
 - Hồ sơ bệnh án
 - Dữ liệu y tế nhạy cảm
 - Thông tin sức khỏe cá nhân
-(Những từ khóa sau cần tiếp nối một lượng ký tự/chữ số nhất định:)
+(Những từ khóa sau cần có dấu ':' hay '=' và một lượng ký tự/chữ số nhất định tiếp nối mới phân loại thành Restricted:)
 - Mật khẩu
 - Mã truy cập
 - Khóa riêng
