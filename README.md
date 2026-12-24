@@ -67,17 +67,27 @@ Regex pattern: Các từ khóa tìm được cho từng cấp độ
 - Hồ sơ nhân sự
 
 ** Restricted:
+- Dữ liệu sinh trắc học
+- Thông tin sinh trắc học
+- Hồ sơ sức khỏe
+- Bệnh án
+- Hồ sơ bệnh án
+- Dữ liệu y tế nhạy cảm
+- Thông tin sức khỏe cá nhân
+(Những từ khóa sau cần tiếp nối một lượng ký tự/chữ số nhất định:)
 - Mật khẩu
 - Mã truy cập
 - Khóa riêng
 - Khóa bí mật
 - Khóa API
 - API Key
+- Password
 - API Secret
 - Access Token
 - Authentication Token
 - Số CCCD
 - Số CMND
+Nếu trong văn bản hiện dãy ký tự/chữ số phù hợp số lượng nhưng không theo sau những từ khóa trên, chương trình sẽ phân loại thành 'possible matches' được coi là một nhận dạng có khả năng cần xem xét (không tự động phân loại thành Restricted)
 
 Chương trình lựa chọn mức độ nhạy cảm cao nhất được phát hiện
 > VD: Nếu văn bản chứa cả từ khóa 'thông tin lương' và thông tin mật khẩu có giá trị theo sau như 'Mật khẩu: Ab!123456' cùng lúc, chương trình sẽ đề xuất mức Restricted thay vì Confidential
