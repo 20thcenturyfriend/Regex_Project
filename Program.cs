@@ -2,6 +2,8 @@
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Collections.Generic;
+using System.Linq;
 using NPOI.XWPF.UserModel;
 using NPOI.XWPF.Extractor;
 
@@ -61,8 +63,11 @@ while (true)
     string publicPattern = @"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|được phê duyệt công bố)\b";
     string internalPattern = @"\b(tài liệu nội bộ|thông báo nhân viên|quy trình nội bộ|biên bản họp|chỉ lưu hành nội bộ|dành cho cán bộ nhân viên|thông tin nội bộ)\b";
     string confidentialPattern = @"\b(thông tin lương|mức lương|chế độ đãi ngộ|thông tin khách hàng|dữ liệu khách hàng|thông tin liên hệ khách hàng|giá nhà cung cấp|dự báo tài chính|hợp đồng chưa công bố|hồ sơ nhân sự)\b";
-    string restrictedPattern = @"\b(dữ liệu sinh trắc học|thông tin sinh trắc học|hồ sơ sức khỏe|bệnh án|hồ sơ bệnh án|dữ liệu y tế nhạy cảm|thông tin sức khỏe cá nhân|mật khẩu|mã truy cập|khóa riêng|khóa bí mật|khóa API|API key|API secret|access token|authentication token)\b\s*[""']?[^""'\s]{6,}"; // Match at least 6 chars (not whitespace or quotation marks)
-    string resIdPattern = @"\b(?:số\s*)?(?:CCCD|CMND|căn cước công dân)\s*[:#-]?\s*\d{9,12}\b";
+    string restrictedPattern = @"\b(dữ liệu sinh trắc học|thông tin sinh trắc học|hồ sơ sức khỏe|bệnh án|hồ sơ bệnh án|dữ liệu y tế nhạy cảm|thông tin sức khỏe cá nhân)\b" + @"|\b(password|mật khẩu|mã truy cập|khóa riêng|khóa bí mật|khóa API|API key|API secret|access token|authentication token)\b\s*[:=]\s*[""']?[^""'\s]{6,}";
+    string resIdPattern = @"\b(?:số\s*)?(?:CCCD|CMND|căn cước công dân)\s*[:#-]?\s*(?:\d{9}|\d{12})\b";
+
+    string possibleIdPattern = @"(?<!\d)(?:\d{9}|\d{12})(?!\d)";
+    string possiblePasswordPattern = @"(?<![\p{L}\p{N}_])(?=[^\s""']{6,}(?!\S))(?=[^\s""']*[A-Za-z])(?=[^\s""']*\d)[^\s""']{6,}";
 
     // Match text, whether upper or lowercase, in each sensitivity level
     MatchCollection publicMatches = Regex.Matches(text, publicPattern, RegexOptions.IgnoreCase);
@@ -70,6 +75,28 @@ while (true)
     MatchCollection confidentialMatches = Regex.Matches(text, confidentialPattern, RegexOptions.IgnoreCase);
     MatchCollection restrictedMatches = Regex.Matches(text, restrictedPattern, RegexOptions.IgnoreCase);
     MatchCollection resIdMatches = Regex.Matches(text, resIdPattern, RegexOptions.IgnoreCase);
+
+    MatchCollection possibleIdMatches = Regex.Matches(text, possibleIdPattern, RegexOptions.IgnoreCase);
+    MatchCollection possiblePasswordMatches = Regex.Matches(text, possiblePasswordPattern, RegexOptions.IgnoreCase);
+
+    // Filter possible ID/password from solid leads to avoid overlap
+    var filteredPossiblePasswordMatches = possiblePasswordMatches
+        .Cast<Match>()
+        .Where(possiblePassword => !restrictedMatches
+            .Cast<Match>()
+            .Any(restricted =>
+                possiblePassword.Index < restricted.Index + restricted.Length &&
+                possiblePassword.Index + possiblePassword.Length > restricted.Index))
+        .ToList();
+
+    var filteredPossibleIdMatches = possibleIdMatches
+    .Cast<Match>()
+    .Where(possibleId => !resIdMatches
+        .Cast<Match>()
+        .Any(id =>
+            possibleId.Index < id.Index + id.Length &&
+            possibleId.Index + possibleId.Length > id.Index))
+    .ToList();
     #endregion
 
     #region Classification
@@ -100,27 +127,33 @@ while (true)
     Console.WriteLine("***CLASSIFICATION RESULTS***");
     Console.WriteLine("\nSuggested Sensitivity Level - Mức độ nhạy cảm được đề xuất: " + level);
     Console.WriteLine("\nDetected Content Indicators - Chỉ số phân loại:");
-    void PrintMatches(string category, MatchCollection matches)
+    static void PrintMatches(string category, IEnumerable<Match> matches)
     {
+        var matchList = matches.ToList();
+
         Console.WriteLine("\n" + category + ":");
 
-        if (matches.Count == 0)
+        if (matchList.Count == 0)
         {
             Console.WriteLine("- N/A");
         }
         else
         {
-            foreach (Match match in matches)
+            foreach (Match match in matchList)
             {
                 Console.WriteLine("- " + match.Value);
             }
         }
     }
+
     PrintMatches("Public - Công khai", publicMatches);
     PrintMatches("Internal - Nội bộ", internalMatches);
     PrintMatches("Confidential - Bảo mật", confidentialMatches);
     PrintMatches("Restricted - Hạn chế", restrictedMatches);
     PrintMatches("Restricted Personal Identifiers", resIdMatches);
+
+    PrintMatches("Possible ID, Review Required", filteredPossibleIdMatches);
+    PrintMatches("Possible Passwords, Review Required", filteredPossiblePasswordMatches);
 
     Console.WriteLine("\nAll done");
 
