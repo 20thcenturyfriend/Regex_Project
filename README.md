@@ -87,6 +87,7 @@ Regex pattern: Các từ khóa tìm được cho từng cấp độ
 - Authentication Token
 - Số CCCD
 - Số CMND
+
 Nếu trong văn bản hiện dãy ký tự/chữ số phù hợp số lượng nhưng không theo sau những từ khóa trên, chương trình sẽ phân loại thành 'possible matches' được coi là một nhận dạng có khả năng cần xem xét (không tự động phân loại thành Restricted)
 
 Chương trình lựa chọn mức độ nhạy cảm cao nhất được phát hiện
