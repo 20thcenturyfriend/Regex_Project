@@ -10,6 +10,8 @@ using NPOI.XWPF.Extractor;
 Console.OutputEncoding = Encoding.UTF8;
 Console.InputEncoding = Encoding.UTF8;
 
+// Ask the user for a file, validate the path, read doc, display results, and handle retries
+
 while (true)
 {
     #region Input file
