@@ -10,10 +10,12 @@ namespace RegexTest
     {
         public string Level { get; set; } = "";
         public List<string> PublicMatches { get; set; } = new();
+        public List<string> PublicContextMatches { get; set; } = new();
+        public List<string> LegalDocMatches { get; set; } = new();
         public List<string> InternalMatches { get; set; } = new();
         public List<string> InternalTopicMatches { get; set; } = new();
         public List<string> ConfidentialMatches { get; set; } = new();
-        public List<string> ConfidentialTopicMatches { get; set; } = new();
+        public List<string> ConfidentialTopicMatches { get; set; } = new(); // Topic matches are terms that require context instead of auto triggering a classification
         public List<string> RestrictedMatches { get; set; } = new();
         public List<string> RestrictedIdMatches { get; set; } = new();
         public List<string> PossibleIdMatches { get; set; } = new();
@@ -26,11 +28,11 @@ namespace RegexTest
         // Regex patterns
         private readonly Regex publicPattern;
         private readonly Regex publicContextPattern;
-        private readonly Regex legalDocumentPattern;
+        private readonly Regex legalDocPattern;
         private readonly Regex internalPattern;
         private readonly Regex internalMarkingPattern;
         private readonly Regex confidentialPattern;
-        private readonly Regex confidentialDataPattern;
+        private readonly Regex confidentialDataPattern; // Labeled info
 
         // Restricted info check
         private readonly Regex credentialPattern;
@@ -48,8 +50,10 @@ namespace RegexTest
 
             publicContextPattern = new Regex(@"\b(?:Cổng\s+(?:TTĐT|thông\s+tin\s+điện\s+tử)|Công\s+báo|TTXVN|Báo\s+Nhân\s+Dân)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
             
-            // Some legal doc headings
-            legalDocumentPattern = new Regex(@"(?im)^\s*(?:NGHỊ\s+ĐỊNH|QUYẾT\s+ĐỊNH|THÔNG\s+TƯ|NGHỊ\s+QUYẾT|CHỈ\s+THỊ|LUẬT)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            legalDocPattern = new Regex(@"(?im)^\s*(?:NGHỊ\s+ĐỊNH|QUYẾT\s+ĐỊNH|THÔNG\s+TƯ|NGHỊ\s+QUYẾT|CHỈ\s+THỊ|LUẬT)\b[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
+            // For the next two: A keyword mentioning a sensitive topic is a weak indicator
+            // A field containing an actual sensitive value is a strong indicator
 
             // Internal
             internalPattern = new Regex(@"\b(tài liệu nội bộ|thông báo nhân viên|quy trình nội bộ|biên bản họp|chỉ lưu hành nội bộ|dành cho cán bộ nhân viên|thông tin nội bộ)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
@@ -87,8 +91,11 @@ namespace RegexTest
 
             // Detect public doc context
             var publicContext = publicContextPattern.Matches(text);
-            var legalDocument = legalDocumentPattern.Matches(text);
+            var legalDoc = legalDocPattern.Matches(text);
             var publicMatches = publicPattern.Matches(text);
+
+            result.PublicContextMatches = publicContext.Cast<Match>().Select(m => m.Value).ToList();
+            result.LegalDocMatches = legalDoc.Cast<Match>().Select(m => m.Value).ToList();
 
             // Detect weak topic indicators
             var internalTopics = internalPattern.Matches(text);
@@ -98,6 +105,7 @@ namespace RegexTest
             var confidentialMatches = confidentialDataPattern.Matches(text);
             var internalMarkings = internalMarkingPattern.Matches(text);
 
+            // Detect restriceted indicators
             var credentialMatches = credentialPattern.Matches(text);
             var privateKeyMatches = privateKeyPattern.Matches(text);
             var resIdMatches = resIdPattern.Matches(text);
@@ -144,11 +152,7 @@ namespace RegexTest
             {
                 result.Level = "**INTERNAL - NỘI BỘ**";
             }
-            else if (publicContext.Count > 0 && legalDocument.Count > 0)
-            {
-                result.Level = "**PUBLIC - CÔNG KHAI**";
-            }
-            else if (publicMatches.Count > 0)
+            else if (publicMatches.Count > 0 || publicContext.Count > 0 && legalDoc.Count > 0)
             {
                 result.Level = "**PUBLIC - CÔNG KHAI**";
             }
