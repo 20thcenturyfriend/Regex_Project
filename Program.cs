@@ -18,7 +18,7 @@ while (true)
     // Ask for a valid file path
     while (true)
     {
-        Console.Write("Enter the path to your .txt or .docx file (or 'exit' to quit): ");
+        Console.Write("Hi there hello. Enter the path to your .txt or .docx file (or 'exit' to quit): ");
 
         filePath = Console.ReadLine() ?? "";
         filePath = filePath.Trim().Trim('"');
