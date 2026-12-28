@@ -46,7 +46,7 @@ namespace RegexTest
         public Classifier()
         {
             // Public được đăng tải công khai
-            publicPattern = new Regex(@"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|đăng tải rộng rãi|được phê duyệt công bố|phát hành công khai|)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            publicPattern = new Regex(@"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|đăng tải rộng rãi|được phê duyệt công bố|phát hành công khai)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             publicContextPattern = new Regex(@"\b(?:Cổng\s+(?:TTĐT|thông\s+tin\s+điện\s+tử|dịch vụ công)|Công\s+báo|TTXVN|Báo\s+Nhân\s+Dân|Báo\s+điện\s+tử|Website\s+chính\s+thức)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
             
@@ -152,11 +152,7 @@ namespace RegexTest
             {
                 result.Level = "**INTERNAL - NỘI BỘ**";
             }
-            else if (publicMatches.Count > 0)
-            {
-                result.Level = "**PUBLIC - CÔNG KHAI**";
-            }
-            else if (publicContext.Count > 0 && legalDoc.Count > 0)
+            else if (publicMatches.Count > 0 || publicContext.Count > 0 && legalDoc.Count > 0)
             {
                 result.Level = "**PUBLIC - CÔNG KHAI**";
             }
@@ -164,7 +160,6 @@ namespace RegexTest
             {
                 result.Level = "**UNCLASSIFIED - KHÔNG PHÂN LOẠI**";
             }
-
             return result;
         }
     }
