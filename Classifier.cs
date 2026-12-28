@@ -45,10 +45,10 @@ namespace RegexTest
 
         public Classifier()
         {
-            // Public 
-            publicPattern = new Regex(@"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|được phê duyệt công bố)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            // Public được đăng tải công khai
+            publicPattern = new Regex(@"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|đăng tải rộng rãi|được phê duyệt công bố|phát hành công khai|)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            publicContextPattern = new Regex(@"\b(?:Cổng\s+(?:TTĐT|thông\s+tin\s+điện\s+tử)|Công\s+báo|TTXVN|Báo\s+Nhân\s+Dân)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            publicContextPattern = new Regex(@"\b(?:Cổng\s+(?:TTĐT|thông\s+tin\s+điện\s+tử|dịch vụ công)|Công\s+báo|TTXVN|Báo\s+Nhân\s+Dân|Báo\s+điện\s+tử|Website\s+chính\s+thức)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
             
             legalDocPattern = new Regex(@"(?im)^\s*(?:NGHỊ\s+ĐỊNH|QUYẾT\s+ĐỊNH|THÔNG\s+TƯ|NGHỊ\s+QUYẾT|CHỈ\s+THỊ|LUẬT)\b[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
@@ -56,17 +56,17 @@ namespace RegexTest
             // A field containing an actual sensitive value is a strong indicator
 
             // Internal
-            internalPattern = new Regex(@"\b(tài liệu nội bộ|thông báo nhân viên|quy trình nội bộ|biên bản họp|chỉ lưu hành nội bộ|dành cho cán bộ nhân viên|thông tin nội bộ)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            internalPattern = new Regex(@"\b(tài liệu nội bộ|phạm vi nội bộ|quy trình nội bộ|chỉ lưu hành nội bộ|thông báo nhân viên|biên bản họp|dành cho cán bộ nhân viên|thông tin nội bộ)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             internalMarkingPattern = new Regex(@"(?im)^\s*(?:TÀI\s+LIỆU\s+NỘI\s+BỘ|LƯU\s+HÀNH\s+NỘI\s+BỘ|CHỈ\s+LƯU\s+HÀNH\s+NỘI\s+BỘ)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Confidential
-            confidentialPattern = new Regex(@"\b(thông tin lương|mức lương|chế độ đãi ngộ|thông tin khách hàng|dữ liệu khách hàng|thông tin liên hệ khách hàng|giá nhà cung cấp|dự báo tài chính|hợp đồng chưa công bố|hồ sơ nhân sự)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            confidentialPattern = new Regex(@"\b(thông tin lương|mức lương|chế độ đãi ngộ|thông tin khách hàng|thông tin nhân viên|dữ liệu khách hàng|thông tin liên hệ khách hàng|thông tin giao dịch|chi phí hoạt động|giá nhà cung cấp|dự báo tài chính|hợp đồng chưa công bố|hồ sơ nhân sự|danh sách nhân sự)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             confidentialDataPattern = new Regex(@"\b(?:" + @"(?:mức\s+lương|lương\s+cơ\s+bản|lương\s+tháng|thu\s+nhập|salary)" + @"(?:\s+của\s+[^:\r\n]{1,60})?" + @"\s*[:=]\s*(?:VND\s*)?[\d.,]+" + @"|(?:email|số\s+điện\s+thoại|địa\s+chỉ)" + @"\s+khách\s+hàng\s*[:=]\s*\S+" + @"|(?:giá\s+nhà\s+cung\s+cấp|giá\s+cả\s+nhà\s+cung\s+cấp|đơn\s+giá\s+nhà\s+cung\s+cấp)" +  @"\s*[:=]\s*(?:VND\s*)?[\d.,]+" + @"|(?:dự\s+báo\s+tài\s+chính|dự\s+báo\s+doanh\s+thu)" + @"\s*[:=]\s*\S+" + @")\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Detect restricted credentials followed by an actual value + allows some variations
-            credentialPattern = new Regex(@"\b(?:mật\s+khẩu|password|passwd|pwd" + @"|kh(?:óa|oá)\s+(?:riêng(?:\s+tư)?|bí\s+mật)" + @"|api[\s_-]?(?:key|secret)" + @"|(?:access|auth(?:entication)?|bearer)[\s_-]?token|token" + @"|mã\s+(?:truy\s+cập|xác\s+thực))\b" + @"[^\r\n:=]{0,20}?" + @"[:=]\s*[""']?" + @"(?![.…*•_\-]{3,})" + @"[^\s""']{6,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            credentialPattern = new Regex(@"\b(?:mật\s+khẩu|password|passwd|pwd" + @"|kh(?:óa|oá)\s+(?:riêng(?:\s+tư)?|bí\s+mật)" + @"|api[\s_-]?(?:key|secret)" + @"|(?:access|auth(?:entication)?|bearer)[\s_-]?token|token" + @"|mã\s+(?:truy\s+cập|xác\s+thực|đăng\s+nhập|định\s+danh\s+cá\s+nhân|OTP|PIN))\b" + @"[^\r\n:=]{0,20}?" + @"[:=]\s*[""']?" + @"(?![.…*•_\-]{3,})" + @"[^\s""']{6,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Detect private-key file headers
             privateKeyPattern = new Regex(@"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
@@ -152,7 +152,11 @@ namespace RegexTest
             {
                 result.Level = "**INTERNAL - NỘI BỘ**";
             }
-            else if (publicMatches.Count > 0 || publicContext.Count > 0 && legalDoc.Count > 0)
+            else if (publicMatches.Count > 0)
+            {
+                result.Level = "**PUBLIC - CÔNG KHAI**";
+            }
+            else if (publicContext.Count > 0 && legalDoc.Count > 0)
             {
                 result.Level = "**PUBLIC - CÔNG KHAI**";
             }

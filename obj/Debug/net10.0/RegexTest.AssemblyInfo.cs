@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RegexTest")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+95d2c51a8a78f0d68ccb139686c4d719a3877606")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3fcf218073e01d5002a0ca088535aafb8d80f98f")]
 [assembly: System.Reflection.AssemblyProductAttribute("RegexTest")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RegexTest")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
