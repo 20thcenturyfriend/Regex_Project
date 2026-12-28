@@ -25,8 +25,12 @@ namespace RegexTest
         private readonly Regex publicPattern;
         private readonly Regex internalPattern;
         private readonly Regex confidentialPattern;
-        private readonly Regex restrictedPattern;
+
+        // Restricted information check
+        private readonly Regex credentialPattern;
+        private readonly Regex privateKeyPattern;
         private readonly Regex resIdPattern;
+        private readonly Regex healthRecordPattern;
 
         private readonly Regex possibleIdPattern;
         private readonly Regex possiblePasswordPattern;
@@ -42,11 +46,18 @@ namespace RegexTest
             // Confidential
             confidentialPattern = new Regex(@"\b(thông tin lương|mức lương|chế độ đãi ngộ|thông tin khách hàng|dữ liệu khách hàng|thông tin liên hệ khách hàng|giá nhà cung cấp|dự báo tài chính|hợp đồng chưa công bố|hồ sơ nhân sự)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            // Restricted
-            restrictedPattern = new Regex(@"\b(password|mật khẩu|mã truy cập|khóa riêng|khóa bí mật|khóa API|API key|API secret|access token|authentication token)\b\s*[:=]\s*[""']?[^""'\s]{6,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            // Detect credentials followed by an actual value
+            // Allows some variations
+            credentialPattern = new Regex(@"\b(?:mật\s+khẩu|password|passwd|pwd" + @"|kh(?:óa|oá)\s+(?:riêng(?:\s+tư)?|bí\s+mật)" + @"|api[\s_-]?(?:key|secret)" + @"|(?:access|auth(?:entication)?|bearer)[\s_-]?token|token" + @"|mã\s+(?:truy\s+cập|xác\s+thực))\b" + @"[^\r\n:=]{0,20}?" + @"[:=]\s*[""']?" + @"(?![.…*•_\-]{3,})" + @"[^\s""']{6,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            // Clearly labelled IDs
-            resIdPattern = new Regex(@"\b(?:số\s*)?(?:CCCD|CMND|căn cước công dân)\s*[:#-]?\s*(?:\d{9}|\d{12})\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            // Detect private-key file headers
+            privateKeyPattern = new Regex(@"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
+            // Detect labelled VN IDs under different formats
+            resIdPattern = new Regex(@"(?<![\p{L}\p{N}])" + @"(?:(?:số\s+)?(?:CCCD|CMND|(?:thẻ\s+)?căn\s+cước(?:\s+công\s+dân)?)(?:\s+số)?|số\s+định\s+danh\s+cá\s+nhân)" + @"\s*[:#-]?\s*" + @"(?:0\d{2}\s?\d{3}\s?\d{3}\s?\d{3}|\d{9})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
+            // Detect a patient record containing both an identified patient and a populated medical detail.
+            healthRecordPattern = new Regex(@"\b(?:bệnh\s+nhân|họ\s+tên\s+bệnh\s+nhân)\s*[:：]?\s*" + @"(?![.…*_\-])[^ \r\n][^\r\n]{0,80}?" + @"[\s\S]{0,300}?" + @"\b(?:chẩn\s+đoán|tiền\s+sử\s+bệnh|kết\s+quả\s+xét\s+nghiệm|phác\s+đồ\s+điều\s+trị)\s*[:：]\s*" + @"(?![.…*_\-])\S[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Possible IDs and passwords that require manual inspection
             possibleIdPattern = new Regex(@"(?<!\d)(?:\d{9}|\d{12})(?!\d)", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
@@ -64,28 +75,34 @@ namespace RegexTest
             var publicMatches = publicPattern.Matches(text);
             var internalMatches = internalPattern.Matches(text);
             var confidentialMatches = confidentialPattern.Matches(text);
-            var restrictedMatches = restrictedPattern.Matches(text);
+
+            var credentialMatches = credentialPattern.Matches(text);
+            var privateKeyMatches = privateKeyPattern.Matches(text);
             var resIdMatches = resIdPattern.Matches(text);
+            var healthRecordMatches = healthRecordPattern.Matches(text);
 
             var possibleIdMatches = possibleIdPattern.Matches(text);
             var possiblePasswordMatches = possiblePasswordPattern.Matches(text);
 
-            // Store confirmed matches
+            // Combine confirmed Restricted indicators for classification.
+            var restrictedMatches = credentialMatches.Cast<Match>().Concat(privateKeyMatches.Cast<Match>()).Concat(healthRecordMatches.Cast<Match>()).ToList();
+
+            // Store other indicators
             result.PublicMatches = publicMatches.Cast<Match>().Select(m => m.Value).ToList();
-
             result.InternalMatches = internalMatches.Cast<Match>().Select(m => m.Value).ToList();
-
             result.ConfidentialMatches = confidentialMatches.Cast<Match>().Select(m => m.Value).ToList();
 
-            result.RestrictedMatches = restrictedMatches.Cast<Match>().Select(m => m.Value).ToList();
+            // Do NOT print actual credentials
+            result.RestrictedMatches = credentialMatches.Cast<Match>().Select(m => "[Credential detected - value classified]").Concat(privateKeyMatches.Cast<Match>().Select(m => "[Private key header detected]")).Concat(healthRecordMatches.Cast<Match>().Select(m => "[Possible health record detected]")).ToList();
 
-            result.RestrictedIdMatches = resIdMatches.Cast<Match>().Select(m => m.Value).ToList();
+            // Do NOT expose actual IDs
+            result.RestrictedIdMatches = resIdMatches.Cast<Match>().Select(m => "[Personal ID detected - value classified]").ToList();
 
-            // Remove possible password matches that overlap confirmed findings
-            result.PossiblePasswordMatches = possiblePasswordMatches.Cast<Match>().Where(possible => !restrictedMatches.Cast<Match>().Any(confirmed =>possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => m.Value).ToList();
+            // Filter possible passwords that overlap confirmed info + hide value
+            result.PossiblePasswordMatches = possiblePasswordMatches.Cast<Match>().Where(possible => !credentialMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Possible password - value classified]").ToList();
 
-            // Remove possible IDs that overlap confirmed ID matches
-            result.PossibleIdMatches = possibleIdMatches.Cast<Match>().Where(possible => !resIdMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => m.Value).ToList();
+            // Filter possible IDs that overlap confirmed ID matches + hide value
+            result.PossibleIdMatches = possibleIdMatches.Cast<Match>().Where(possible => !resIdMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Possible ID - value hidden]").ToList();
 
             // Determine sensitivity level
             if (restrictedMatches.Count > 0 || resIdMatches.Count > 0)
