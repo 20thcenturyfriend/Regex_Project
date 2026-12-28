@@ -3,6 +3,14 @@
   "WorkspaceRootPath": "D:\\GitHub\\Regex_Project\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|d:\\github\\regex_project\\classifier.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|solutionrelative:classifier.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|d:\\github\\regex_project\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|solutionrelative:.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|d:\\github\\regex_project\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
@@ -14,8 +22,22 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 2,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": ".gitignore",
+              "DocumentMoniker": "D:\\GitHub\\Regex_Project\\.gitignore",
+              "RelativeDocumentMoniker": ".gitignore",
+              "ToolTip": "D:\\GitHub\\Regex_Project\\.gitignore",
+              "RelativeToolTip": ".gitignore",
+              "ViewState": "AgIAAEcBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-12-28T02:16:57.215Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
@@ -23,12 +45,26 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "Classifier.cs",
+              "DocumentMoniker": "D:\\GitHub\\Regex_Project\\Classifier.cs",
+              "RelativeDocumentMoniker": "Classifier.cs",
+              "ToolTip": "D:\\GitHub\\Regex_Project\\Classifier.cs",
+              "RelativeToolTip": "Classifier.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAzwBEAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-28T01:57:48.428Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\GitHub\\Regex_Project\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
               "ToolTip": "D:\\GitHub\\Regex_Project\\Program.cs",
               "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAADoAAAAAAAAAAAAuwD4AAABFAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAABcAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-21T07:59:23.271Z",
               "EditorCaption": "",
