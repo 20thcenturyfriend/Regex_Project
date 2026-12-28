@@ -133,5 +133,5 @@ static string ReadDocumentText(string filePath)
         XWPFWordExtractor extractor = new XWPFWordExtractor(document);
         return extractor.Text;
     }
-    throw new NotSupportedException("This file format is not supported.");
+    throw new NotSupportedException("File format not supported");
 }
