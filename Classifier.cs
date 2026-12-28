@@ -11,7 +11,9 @@ namespace RegexTest
         public string Level { get; set; } = "";
         public List<string> PublicMatches { get; set; } = new();
         public List<string> InternalMatches { get; set; } = new();
+        public List<string> InternalTopicMatches { get; set; } = new();
         public List<string> ConfidentialMatches { get; set; } = new();
+        public List<string> ConfidentialTopicMatches { get; set; } = new();
         public List<string> RestrictedMatches { get; set; } = new();
         public List<string> RestrictedIdMatches { get; set; } = new();
         public List<string> PossibleIdMatches { get; set; } = new();
@@ -23,10 +25,14 @@ namespace RegexTest
     {
         // Regex patterns
         private readonly Regex publicPattern;
+        private readonly Regex publicContextPattern;
+        private readonly Regex legalDocumentPattern;
         private readonly Regex internalPattern;
+        private readonly Regex internalMarkingPattern;
         private readonly Regex confidentialPattern;
+        private readonly Regex confidentialDataPattern;
 
-        // Restricted information check
+        // Restricted info check
         private readonly Regex credentialPattern;
         private readonly Regex privateKeyPattern;
         private readonly Regex resIdPattern;
@@ -40,14 +46,22 @@ namespace RegexTest
             // Public 
             publicPattern = new Regex(@"\b(thông cáo báo chí|thông báo công khai|báo cáo đã công bố|tài liệu giới thiệu sản phẩm|công bố rộng rãi|được phê duyệt công bố)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
+            publicContextPattern = new Regex(@"\b(?:Cổng\s+(?:TTĐT|thông\s+tin\s+điện\s+tử)|Công\s+báo|TTXVN|Báo\s+Nhân\s+Dân)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            
+            // Some legal doc headings
+            legalDocumentPattern = new Regex(@"(?im)^\s*(?:NGHỊ\s+ĐỊNH|QUYẾT\s+ĐỊNH|THÔNG\s+TƯ|NGHỊ\s+QUYẾT|CHỈ\s+THỊ|LUẬT)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
             // Internal
             internalPattern = new Regex(@"\b(tài liệu nội bộ|thông báo nhân viên|quy trình nội bộ|biên bản họp|chỉ lưu hành nội bộ|dành cho cán bộ nhân viên|thông tin nội bộ)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
+            internalMarkingPattern = new Regex(@"(?im)^\s*(?:TÀI\s+LIỆU\s+NỘI\s+BỘ|LƯU\s+HÀNH\s+NỘI\s+BỘ|CHỈ\s+LƯU\s+HÀNH\s+NỘI\s+BỘ)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Confidential
             confidentialPattern = new Regex(@"\b(thông tin lương|mức lương|chế độ đãi ngộ|thông tin khách hàng|dữ liệu khách hàng|thông tin liên hệ khách hàng|giá nhà cung cấp|dự báo tài chính|hợp đồng chưa công bố|hồ sơ nhân sự)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            // Detect credentials followed by an actual value
-            // Allows some variations
+            confidentialDataPattern = new Regex(@"\b(?:" + @"(?:mức\s+lương|lương\s+cơ\s+bản|lương\s+tháng|thu\s+nhập|salary)" + @"(?:\s+của\s+[^:\r\n]{1,60})?" + @"\s*[:=]\s*(?:VND\s*)?[\d.,]+" + @"|(?:email|số\s+điện\s+thoại|địa\s+chỉ)" + @"\s+khách\s+hàng\s*[:=]\s*\S+" + @"|(?:giá\s+nhà\s+cung\s+cấp|giá\s+cả\s+nhà\s+cung\s+cấp|đơn\s+giá\s+nhà\s+cung\s+cấp)" +  @"\s*[:=]\s*(?:VND\s*)?[\d.,]+" + @"|(?:dự\s+báo\s+tài\s+chính|dự\s+báo\s+doanh\s+thu)" + @"\s*[:=]\s*\S+" + @")\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
+            // Detect restricted credentials followed by an actual value + allows some variations
             credentialPattern = new Regex(@"\b(?:mật\s+khẩu|password|passwd|pwd" + @"|kh(?:óa|oá)\s+(?:riêng(?:\s+tư)?|bí\s+mật)" + @"|api[\s_-]?(?:key|secret)" + @"|(?:access|auth(?:entication)?|bearer)[\s_-]?token|token" + @"|mã\s+(?:truy\s+cập|xác\s+thực))\b" + @"[^\r\n:=]{0,20}?" + @"[:=]\s*[""']?" + @"(?![.…*•_\-]{3,})" + @"[^\s""']{6,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Detect private-key file headers
@@ -71,10 +85,18 @@ namespace RegexTest
         {
             var result = new ClassificationResult();
 
-            // Detect matches
+            // Detect public doc context
+            var publicContext = publicContextPattern.Matches(text);
+            var legalDocument = legalDocumentPattern.Matches(text);
             var publicMatches = publicPattern.Matches(text);
-            var internalMatches = internalPattern.Matches(text);
-            var confidentialMatches = confidentialPattern.Matches(text);
+
+            // Detect weak topic indicators
+            var internalTopics = internalPattern.Matches(text);
+            var confidentialTopics = confidentialPattern.Matches(text);
+
+            // Detect stronger indicators
+            var confidentialMatches = confidentialDataPattern.Matches(text);
+            var internalMarkings = internalMarkingPattern.Matches(text);
 
             var credentialMatches = credentialPattern.Matches(text);
             var privateKeyMatches = privateKeyPattern.Matches(text);
@@ -89,7 +111,12 @@ namespace RegexTest
 
             // Store other indicators
             result.PublicMatches = publicMatches.Cast<Match>().Select(m => m.Value).ToList();
-            result.InternalMatches = internalMatches.Cast<Match>().Select(m => m.Value).ToList();
+
+            // Store weak indicators for review
+            result.InternalTopicMatches = internalTopics.Cast<Match>().Select(m => m.Value).ToList();
+            result.ConfidentialTopicMatches = confidentialTopics.Cast<Match>().Select(m => m.Value).ToList();
+
+            // Store confirmed Confidential indicators
             result.ConfidentialMatches = confidentialMatches.Cast<Match>().Select(m => m.Value).ToList();
 
             // Do NOT print actual credentials
@@ -113,9 +140,13 @@ namespace RegexTest
             {
                 result.Level = "**CONFIDENTIAL - BẢO MẬT**";
             }
-            else if (internalMatches.Count > 0)
+            else if (internalMarkings.Count > 0)
             {
                 result.Level = "**INTERNAL - NỘI BỘ**";
+            }
+            else if (publicContext.Count > 0 && legalDocument.Count > 0)
+            {
+                result.Level = "**PUBLIC - CÔNG KHAI**";
             }
             else if (publicMatches.Count > 0)
             {

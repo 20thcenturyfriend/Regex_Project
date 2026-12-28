@@ -73,7 +73,9 @@ while (true)
 
     PrintMatches("*Public - Công khai", result.PublicMatches);
     PrintMatches("*Internal - Nội bộ", result.InternalMatches);
+    PrintMatches("*Internal Topic Mentions - Chủ đề nội bộ", result.InternalTopicMatches);
     PrintMatches("*Confidential - Bảo mật", result.ConfidentialMatches);
+    PrintMatches("*Confidential Topic Mentions - Chủ đề bảo mật", result.ConfidentialTopicMatches);
     PrintMatches("*Restricted - Hạn chế", result.RestrictedMatches);
     PrintMatches("*Restricted Personal Identifiers", result.RestrictedIdMatches);
 
