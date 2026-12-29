@@ -17,7 +17,7 @@ namespace RegexTest
         public List<string> PublicContextMatches { get; set; } = new();
         public List<string> LegalDocMatches { get; set; } = new();
         public List<string> InternalMatches { get; set; } = new();
-        public List<string> InternalTopicMatches { get; set; } = new(); // Topic matches are terms that require review. Will NOT trigger a classification
+        public List<string> InternalTopicMatches { get; set; } = new(); // 'Topic matches' are for terms that require review. Will NOT trigger a classification
         public List<string> ConfidentialMatches { get; set; } = new();
         public List<string> ConfidentialTopicMatches { get; set; } = new();
         public List<string> RestrictedMatches { get; set; } = new();
@@ -58,8 +58,9 @@ namespace RegexTest
 
             legalDocPattern = new Regex(@"(?im)^[ \t]*(?:[-•][ \t]*)?(?:NGHỊ[ \t]+ĐỊNH|QUYẾT[ \t]+ĐỊNH|THÔNG[ \t]+TƯ|NGHỊ[ \t]+QUYẾT|CHỈ[ \t]+THỊ|LUẬT)\b[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            // For the next two: A keyword mentioning a sensitive topic is a weak indicator
-            // A field containing an actual sensitive value is a strong indicator
+            // For the others: A keyword mentioning a sensitive topic is a weak indicator need further review
+            // A field containing a confirmed sensitive value is a strong indicator
+
             // Internal
             internalTopicPattern = new Regex(@"\b(?:tài\s+liệu\s+nội\s+bộ|tài\s+liệu\s+lưu\s+hành\s+nội\s+bộ|phạm\s+vi\s+nội\s+bộ|quy\s+trình\s+nội\s+bộ|chỉ\s+lưu\s+hành\s+nội\s+bộ|thông\s+báo\s+(?:cho\s+)?nhân\s+viên|biên\s+bản\s+(?:cuộc\s+)?họp|dành\s+cho\s+cán\s+bộ\s+nhân\s+viên|thông\s+tin\s+nội\s+bộ)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
@@ -73,21 +74,22 @@ namespace RegexTest
             // Detect restricted credentials followed by an actual value + allows some variations. Explicit passwords, keys, etc goes here
             credentialPattern = new Regex(@"\b(?:mật\s+khẩu|password|passwd|pwd" + @"|kh(?:óa|oá)\s+(?:riêng(?:\s+tư)?|bí\s+mật)" + @"|api[\s_-]?(?:key|secret)" + @"|(?:access|auth(?:entication)?|bearer)[\s_-]?token|token" + @"|mã\s+(?:truy\s+cập|xác\s+thực|đăng\s+nhập|định\s+danh\s+cá\s+nhân|OTP|PIN))\b" + @"[^\r\n:=]{0,20}?" + @"[:=]\s*[""']?" + @"(?![.…*•_\-]{3,})" + @"[^\s""']{6,}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            // Detect private-key file headers
+            // Detect private key file headers
             privateKeyPattern = new Regex(@"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Detect labelled VN IDs under different formats
             resIdPattern = new Regex(@"(?<![\p{L}\p{N}])" + @"(?:(?:số\s+)?(?:CCCD|CMND|(?:thẻ\s+)?căn\s+cước(?:\s+công\s+dân)?)(?:\s+số)?|số\s+định\s+danh\s+cá\s+nhân)" + @"\s*[:#-]?\s*" + @"(?:0\d{2}\s?\d{3}\s?\d{3}\s?\d{3}|\d{9})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            // Detect a patient record containing both an identified patient and a populated medical detail.
+            // Detect a patient record
             healthRecordPattern = new Regex(@"\b(?:bệnh\s+nhân|họ\s+tên\s+bệnh\s+nhân)\s*[:：]?\s*" + @"(?![.…*_\-])[^ \r\n][^\r\n]{0,80}?" + @"[\s\S]{0,300}?" + @"\b(?:chẩn\s+đoán|tiền\s+sử\s+bệnh|kết\s+quả\s+xét\s+nghiệm|phác\s+đồ\s+điều\s+trị)\s*[:：]\s*" + @"(?![.…*_\-])\S[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             restrictedTopicPattern = new Regex(@"\b(?:hồ\s+sơ\s+sức\s+kh(?:ỏe|oẻ)|hồ\s+sơ\s+bệnh\s+án|dữ\s+liệu\s+y\s+tế|dữ\s+liệu\s+(?:sinh\s+học|nhận\s+dạng\s+sinh\s+trắc\s+học)|thông\s+tin\s+sinh\s+trắc\s+học|kh(?:óa|oá)\s+mã\s+hóa\s+riêng\s+tư)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            // Possible IDs and passwords that require manual inspection
+            // Possible IDs and passwords that require further review
             possibleIdPattern = new Regex(@"(?<!\d)(?:\d{9}|\d{12})(?!\d)", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
-            // Requires >= 8 characters + at least one letter + at least one digit + at least one special character (!, @, #, $ or *). Excludes /, ., - and _ prevents matching a fragment of a larger word or doc reference
+            // Requires at least 8 characters, including a letter, a digit and one accepted special character. Excludes / . - and _
             possiblePasswordPattern = new Regex(@"(?<![\p{L}\p{N}_/.-])" + @"(?=[A-Za-z0-9!@#$%^&*+=?~]{8,}(?![\p{L}\p{N}_/.-]))" + @"(?=[A-Za-z0-9!@#$%^&*+=?~]*[A-Za-z])" + @"(?=[A-Za-z0-9!@#$%^&*+=?~]*\d)" + @"(?=[A-Za-z0-9!@#$%^&*+=?~]*[!@#$%^&*+=?~])" + @"[A-Za-z0-9!@#$%^&*+=?~]{8,}", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            
             // 2s timeout to help prevent problematic patterns from running indefinitely
         }
 
@@ -130,18 +132,15 @@ namespace RegexTest
             var possibleIdMatches = possibleIdPattern.Matches(text);
             var possiblePasswordMatches = possiblePasswordPattern.Matches(text);
 
-            // Combine confirmed Restricted indicators for classification
+            // Combine Restricted indicators
             var restrictedMatches = credentialMatches.Cast<Match>().Concat(privateKeyMatches.Cast<Match>()).Concat(healthRecordMatches.Cast<Match>()).ToList();
 
-            // Store other indicators
             result.PublicMatches = publicMatches.Cast<Match>().Select(m => m.Value).ToList();
 
-            // Store weak indicators for review
             result.InternalTopicMatches = internalTopics.Cast<Match>().Select(m => m.Value).ToList();
             result.ConfidentialTopicMatches = confidentialTopics.Cast<Match>().Select(m => m.Value).ToList();
             result.RestrictedTopicMatches = restrictedTopics.Cast<Match>().Select(m => m.Value).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             
-            // Store confirmed indicators
             result.InternalMatches = internalMatches.Cast<Match>().Select(m => m.Value).ToList();
             result.ConfidentialMatches = confidentialMatches.Cast<Match>().Select(m => m.Value).ToList();
             result.RestrictedMatches = credentialMatches.Cast<Match>().Select(m => "[Phát hiện thông tin đăng nhập bảo mật]").Concat(privateKeyMatches.Cast<Match>().Select(m => "[Phát hiện khóa riêng tư bảo mật]")).Concat(healthRecordMatches.Cast<Match>().Select(m => "[Phát hiện hồ sơ sức khỏe]")).ToList();

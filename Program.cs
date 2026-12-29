@@ -76,17 +76,17 @@ while (true)
     PrintMatches("*Legal Document Indicators - Chỉ báo tài liệu pháp lý", result.LegalDocMatches);
 
     PrintMatches("*Internal - Nội bộ", result.InternalMatches);
-    PrintMatches("*Internal Topic Mentions - Chủ đề có thể nội bộ", result.InternalTopicMatches);
+    PrintMatches("*>> Internal Topic Mentions - Chủ đề có thể nội bộ", result.InternalTopicMatches);
 
     PrintMatches("*Confidential - Bảo mật", result.ConfidentialMatches);
-    PrintMatches("*Confidential Topic Mentions - Chủ đề có thể bảo mật", result.ConfidentialTopicMatches);
+    PrintMatches("*>> Confidential Topic Mentions - Chủ đề có thể bảo mật", result.ConfidentialTopicMatches);
 
     PrintMatches("*Restricted - Hạn chế", result.RestrictedMatches);
-    PrintMatches("*Restricted Topic Mentions - Chủ đề có thể hạn chế", result.RestrictedTopicMatches);
     PrintMatches("*Restricted ID - Mã định danh bảo mật", result.RestrictedIdMatches);
+    PrintMatches("*>> Restricted Topic Mentions - Chủ đề có thể hạn chế", result.RestrictedTopicMatches);
 
-    PrintMatches("*Possible ID - Có thể có mã định danh", result.PossibleIdMatches);
-    PrintMatches("*Possible Passwords - Có thể có mật khẩu", result.PossiblePasswordMatches);
+    PrintMatches("*>> Possible ID - Có thể có mã định danh", result.PossibleIdMatches);
+    PrintMatches("*>> Possible Passwords - Có thể có mật khẩu", result.PossiblePasswordMatches);
 
     Console.WriteLine("\nAll done!");
     #endregion
