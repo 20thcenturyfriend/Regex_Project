@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Reflection.PortableExecutable;
@@ -23,6 +24,9 @@ namespace RegexTest
         public List<string> RestrictedMatches { get; set; } = new();
         public List<string> RestrictedTopicMatches { get; set; } = new();
         public List<string> RestrictedIdMatches { get; set; } = new();
+        public List<string> PaymentCardMatches { get; set; } = new();
+        public List<string> PassportMatches { get; set; } = new();
+        public List<string> StampMatches { get; set; } = new();
         public List<string> PossibleIdMatches { get; set; } = new();
         public List<string> PossiblePasswordMatches { get; set; } = new();
     }
@@ -45,6 +49,9 @@ namespace RegexTest
         private readonly Regex resIdPattern;
         private readonly Regex healthRecordPattern;
         private readonly Regex restrictedTopicPattern;
+        private readonly Regex paymentCardPattern;
+        private readonly Regex passportPattern;
+        private readonly Regex stampPattern;
 
         private readonly Regex possibleIdPattern;
         private readonly Regex possiblePasswordPattern;
@@ -80,8 +87,17 @@ namespace RegexTest
             // Detect labelled VN IDs under different formats
             resIdPattern = new Regex(@"(?<![\p{L}\p{N}])" + @"(?:(?:số\s+)?(?:CCCD|CMND|(?:thẻ\s+)?căn\s+cước(?:\s+công\s+dân)?)(?:\s+số)?|số\s+định\s+danh\s+cá\s+nhân)" + @"\s*[:#-]?\s*" + @"(?:0\d{2}\s?\d{3}\s?\d{3}\s?\d{3}|\d{9})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
+            // Detect 16-digit payment cards
+            paymentCardPattern = new Regex(@"(?<![\p{L}\p{N}])(?:\d{16}|\d{4}(?:[ -]\d{4}){3})(?![\p{L}\p{N}])", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
+            // Detect passport label and number
+            passportPattern = new Regex(@"\b(?:số\s+hộ\s+chiếu|hộ\s+chiếu|passport)\s*[:#-]?\s*([A-Z]\d{7})\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
             // Detect a patient record
             healthRecordPattern = new Regex(@"\b(?:bệnh\s+nhân|họ\s+tên\s+bệnh\s+nhân)\s*[:：]?\s*" + @"(?![.…*_\-])[^ \r\n][^\r\n]{0,80}?" + @"[\s\S]{0,300}?" + @"\b(?:chẩn\s+đoán|tiền\s+sử\s+bệnh|kết\s+quả\s+xét\s+nghiệm|phác\s+đồ\s+điều\s+trị)\s*[:：]\s*" + @"(?![.…*_\-])\S[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
+            // Detect official confidentiality stamps. Uppercase only
+            stampPattern = new Regex(@"(?m)^[ \t]*(?:TUYỆT[ \t]+MẬT|TỐI[ \t]+MẬT|MẬT)[ \t]*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             restrictedTopicPattern = new Regex(@"\b(?:hồ\s+sơ\s+sức\s+kh(?:ỏe|oẻ)|hồ\s+sơ\s+bệnh\s+án|dữ\s+liệu\s+y\s+tế|dữ\s+liệu\s+(?:sinh\s+học|nhận\s+dạng\s+sinh\s+trắc\s+học)|thông\s+tin\s+sinh\s+trắc\s+học|kh(?:óa|oá)\s+mã\s+hóa\s+riêng\s+tư)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
@@ -99,6 +115,29 @@ namespace RegexTest
             bool isUrl = cleaned.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || cleaned.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || cleaned.StartsWith("www.", StringComparison.OrdinalIgnoreCase) || cleaned.Contains("://");
             bool isDocReference = Regex.IsMatch(cleaned, @"^\d+(?:/\d{4})?[-/][A-ZĐ][A-Za-zĐđ&]*(?:[-/][A-ZĐ][A-Za-zĐđ&]*)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             return isUrl || isDocReference;
+        }
+
+        // Remove spaces and hyphens. Check that the number contains exactly 16 digits. Apply the Luhn algorithm calc and return true only if valid
+        private bool IsLuhnValid(string cardNumber)
+        {
+            string digits = Regex.Replace(cardNumber, @"\D", "");
+            if (digits.Length != 16)
+                return false;
+            int sum = 0;
+            bool doubleDigit = false;
+            for (int i = digits.Length - 1; i >= 0; i--)
+            {
+                int digit = digits[i] - '0';
+                if (doubleDigit)
+                {
+                    digit *= 2;
+                    if (digit > 9)
+                        digit -= 9;
+                }
+                sum += digit;
+                doubleDigit = !doubleDigit;
+            }
+            return sum % 10 == 0;
         }
 
         // Main classification method
@@ -128,7 +167,10 @@ namespace RegexTest
             var privateKeyMatches = privateKeyPattern.Matches(text);
             var resIdMatches = resIdPattern.Matches(text);
             var healthRecordMatches = healthRecordPattern.Matches(text);
-          
+            var paymentCardMatches = paymentCardPattern.Matches(text).Cast<Match>().Where(m => IsLuhnValid(m.Value)).ToList();
+            var passportMatches = passportPattern.Matches(text);
+            var stampMatches = stampPattern.Matches(text);
+            
             var possibleIdMatches = possibleIdPattern.Matches(text);
             var possiblePasswordMatches = possiblePasswordPattern.Matches(text);
 
@@ -143,15 +185,19 @@ namespace RegexTest
             
             result.InternalMatches = internalMatches.Cast<Match>().Select(m => m.Value).ToList();
             result.ConfidentialMatches = confidentialMatches.Cast<Match>().Select(m => m.Value).ToList();
+            
             result.RestrictedMatches = credentialMatches.Cast<Match>().Select(m => "[Phát hiện thông tin đăng nhập bảo mật]").Concat(privateKeyMatches.Cast<Match>().Select(m => "[Phát hiện khóa riêng tư bảo mật]")).Concat(healthRecordMatches.Cast<Match>().Select(m => "[Phát hiện hồ sơ sức khỏe]")).ToList();
             result.RestrictedIdMatches = resIdMatches.Cast<Match>().Select(m => "[Phát hiện định danh cá nhân bảo mật]").ToList();
+            result.PaymentCardMatches = paymentCardMatches.Select(_ => "[Payment card number - value redacted]").ToList();
+            result.PassportMatches = passportMatches.Cast<Match>().Select(_ => "[Passport number - value redacted]").ToList();
+            result.StampMatches = stampMatches.Cast<Match>().Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
 
             // Filter possible passwords/IDs that overlap confirmed info + hide value
             result.PossiblePasswordMatches = possiblePasswordMatches.Cast<Match>().Where(m => !IsUrlOrDocReference(m.Value)).Where(possible => !credentialMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Có khả năng phát hiện mật khẩu bảo mật]").ToList();
             result.PossibleIdMatches = possibleIdMatches.Cast<Match>().Where(possible => !resIdMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Có khả năng phát hiện mã định danh bảo mật]").ToList();
 
             // Determine sensitivity level
-            if (restrictedMatches.Count > 0 || resIdMatches.Count > 0)
+            if (restrictedMatches.Count > 0 || resIdMatches.Count > 0 || paymentCardMatches.Count > 0 || passportMatches.Cast<Match>().Any() || stampMatches.Count > 0)
             {
                 result.Level = "**RESTRICTED - HẠN CHẾ**";
             }
