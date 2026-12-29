@@ -79,8 +79,7 @@ namespace RegexTest
 
             // Possible IDs and passwords that require manual inspection
             possibleIdPattern = new Regex(@"(?<!\d)(?:\d{9}|\d{12})(?!\d)", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
-            possiblePasswordPattern = new Regex(@"(?<![\p{L}\p{N}_])(?=[^\s""']{6,}(?!\S))(?=[^\s""']*[A-Za-z])(?=[^\s""']*\d)[^\s""']{6,}", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
-
+            possiblePasswordPattern = new Regex(@"(?<![\p{L}\p{N}_])" + @"(?=[^\s""'<>]{8,}(?!\S))" + @"(?:" + @"(?=[^\s""'<>]*[a-z])(?=[^\s""'<>]*[A-Z])(?=[^\s""'<>]*\d)" + @"|" + @"(?=[^\s""'<>]*[a-z])(?=[^\s""'<>]*[A-Z])(?=[^\s""'<>]*[^A-Za-z0-9\s])" + @"|" + @"(?=[^\s""'<>]*[a-z])(?=[^\s""'<>]*\d)(?=[^\s""'<>]*[^A-Za-z0-9\s])" + @"|" + @"(?=[^\s""'<>]*[A-Z])(?=[^\s""'<>]*\d)(?=[^\s""'<>]*[^A-Za-z0-9\s])" + @")" + @"[^\s""'<>]+", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
             // 2s timeout to help prevent problematic patterns from running indefinitely
         }
 
