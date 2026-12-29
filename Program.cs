@@ -82,9 +82,9 @@ while (true)
     PrintMatches("*>> Confidential Topic Mentions - Chủ đề có thể bảo mật", result.ConfidentialTopicMatches);
 
     PrintMatches("*Restricted - Hạn chế", result.RestrictedMatches);
-    PrintMatches("*Restricted ID - Mã định danh bảo mật", result.RestrictedIdMatches);
-    PrintMatches("*Restricted Payment Card - Số thẻ thanh toán bảo mật", result.PaymentCardMatches);
-    PrintMatches("*Restricted Passport ID - Số hộ chiếu bảo mật", result.PassportMatches);
+    //PrintMatches("*Restricted ID - Mã định danh bảo mật", result.RestrictedIdMatches);
+    //PrintMatches("*Restricted Payment Card - Số thẻ thanh toán bảo mật", result.PaymentCardMatches);
+    //PrintMatches("*Restricted Passport ID - Số hộ chiếu bảo mật", result.PassportMatches);
     PrintMatches("*Confidentiality Stamp - Dấu độ mật", result.StampMatches);
     PrintMatches("*>> Restricted Topic Mentions - Chủ đề có thể hạn chế", result.RestrictedTopicMatches);
 
