@@ -10,6 +10,12 @@ using static NPOI.SS.Format.CellNumberFormatter;
 
 namespace RegexTest
 {
+    // Things to be done:
+    // - Combine the restricted indicators if possible
+    // - Explanation for Public matches/context/legal matches
+    // - Group duplicate matches
+    // - Test datasets
+
     // Stores the classification result and all detected indicators
     public class ClassificationResult
     {
@@ -174,7 +180,7 @@ namespace RegexTest
             var possibleIdMatches = possibleIdPattern.Matches(text);
             var possiblePasswordMatches = possiblePasswordPattern.Matches(text);
 
-            // Combine Restricted indicators
+            // Combine restricted indicators
             var restrictedMatches = credentialMatches.Cast<Match>().Concat(privateKeyMatches.Cast<Match>()).Concat(healthRecordMatches.Cast<Match>()).ToList();
 
             result.PublicMatches = publicMatches.Cast<Match>().Select(m => m.Value).ToList();
@@ -188,13 +194,13 @@ namespace RegexTest
             
             result.RestrictedMatches = credentialMatches.Cast<Match>().Select(m => "[Phát hiện thông tin đăng nhập bảo mật]").Concat(privateKeyMatches.Cast<Match>().Select(m => "[Phát hiện khóa riêng tư bảo mật]")).Concat(healthRecordMatches.Cast<Match>().Select(m => "[Phát hiện hồ sơ sức khỏe]")).ToList();
             result.RestrictedIdMatches = resIdMatches.Cast<Match>().Select(m => "[Phát hiện định danh cá nhân bảo mật]").ToList();
-            result.PaymentCardMatches = paymentCardMatches.Select(_ => "[Payment card number - value redacted]").ToList();
-            result.PassportMatches = passportMatches.Cast<Match>().Select(_ => "[Passport number - value redacted]").ToList();
+            result.PaymentCardMatches = paymentCardMatches.Select(_ => "[Phát hiện số thẻ thanh toán bảo mật]").ToList();
+            result.PassportMatches = passportMatches.Cast<Match>().Select(_ => "[Phát hiện số hộ chiếu bảo mật]").ToList();
             result.StampMatches = stampMatches.Cast<Match>().Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
 
             // Filter possible passwords/IDs that overlap confirmed info + hide value
-            result.PossiblePasswordMatches = possiblePasswordMatches.Cast<Match>().Where(m => !IsUrlOrDocReference(m.Value)).Where(possible => !credentialMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Có khả năng phát hiện mật khẩu bảo mật]").ToList();
-            result.PossibleIdMatches = possibleIdMatches.Cast<Match>().Where(possible => !resIdMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Có khả năng phát hiện mã định danh bảo mật]").ToList();
+            result.PossiblePasswordMatches = possiblePasswordMatches.Cast<Match>().Where(m => !IsUrlOrDocReference(m.Value)).Where(possible => !credentialMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Có khả năng xuất hiện mật khẩu bảo mật]").ToList();
+            result.PossibleIdMatches = possibleIdMatches.Cast<Match>().Where(possible => !resIdMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Có khả năng xuất hiện mã định danh bảo mật]").ToList();
 
             // Determine sensitivity level
             if (restrictedMatches.Count > 0 || resIdMatches.Count > 0 || paymentCardMatches.Count > 0 || passportMatches.Cast<Match>().Any() || stampMatches.Count > 0)
