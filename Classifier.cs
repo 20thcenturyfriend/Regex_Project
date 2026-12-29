@@ -79,8 +79,16 @@ namespace RegexTest
 
             // Possible IDs and passwords that require manual inspection
             possibleIdPattern = new Regex(@"(?<!\d)(?:\d{9}|\d{12})(?!\d)", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
-            possiblePasswordPattern = new Regex(@"(?<![\p{L}\p{N}_])" + @"(?=[^\s""'<>]{8,}(?!\S))" + @"(?:" + @"(?=[^\s""'<>]*[a-z])(?=[^\s""'<>]*[A-Z])(?=[^\s""'<>]*\d)" + @"|" + @"(?=[^\s""'<>]*[a-z])(?=[^\s""'<>]*[A-Z])(?=[^\s""'<>]*[^A-Za-z0-9\s])" + @"|" + @"(?=[^\s""'<>]*[a-z])(?=[^\s""'<>]*\d)(?=[^\s""'<>]*[^A-Za-z0-9\s])" + @"|" + @"(?=[^\s""'<>]*[A-Z])(?=[^\s""'<>]*\d)(?=[^\s""'<>]*[^A-Za-z0-9\s])" + @")" + @"[^\s""'<>]+", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            possiblePasswordPattern = new Regex(@"(?<![\p{L}\p{N}_/.-])" + @"(?=[A-Za-z0-9!@#$%^&*+=?~]{8,}(?![\p{L}\p{N}_/.-]))" + @"(?=[A-Za-z0-9!@#$%^&*+=?~]*[A-Za-z])" + @"(?=[A-Za-z0-9!@#$%^&*+=?~]*\d)" + @"(?=[A-Za-z0-9!@#$%^&*+=?~]*[!@#$%^&*+=?~])" + @"[A-Za-z0-9!@#$%^&*+=?~]{8,}", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
             // 2s timeout to help prevent problematic patterns from running indefinitely
+        }
+
+        private bool IsUrlOrDocReference(string value)
+        {
+            string cleaned = value.TrimEnd('.', ',', ';', ':', ')', ']', '}');
+            bool isUrl = cleaned.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || cleaned.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || cleaned.StartsWith("www.", StringComparison.OrdinalIgnoreCase) || cleaned.Contains("://");
+            bool isDocReference = Regex.IsMatch(cleaned, @"^\d+(?:/\d{4})?[-/][A-ZĐ][A-Za-zĐđ&]*(?:[-/][A-ZĐ][A-Za-zĐđ&]*)*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            return isUrl || isDocReference;
         }
 
         // Main classification method
@@ -133,7 +141,7 @@ namespace RegexTest
             result.RestrictedIdMatches = resIdMatches.Cast<Match>().Select(m => "[Personal ID detected - value classified]").ToList();
 
             // Filter possible passwords that overlap confirmed info + hide value
-            result.PossiblePasswordMatches = possiblePasswordMatches.Cast<Match>().Where(possible => !credentialMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Possible password - value classified]").ToList();
+            result.PossiblePasswordMatches = possiblePasswordMatches.Cast<Match>().Where(m => !IsUrlOrDocReference(m.Value)).Where(possible => !credentialMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => m.Value).ToList();
 
             // Filter possible IDs that overlap confirmed ID matches + hide value
             result.PossibleIdMatches = possibleIdMatches.Cast<Match>().Where(possible => !resIdMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Possible ID - value hidden]").ToList();
