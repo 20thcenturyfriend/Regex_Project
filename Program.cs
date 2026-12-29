@@ -18,7 +18,7 @@ while (true)
     // Ask for a valid file path
     while (true)
     {
-        Console.Write("Hi there hello. Enter the path to your .txt or .docx file (or 'exit' to quit): ");
+        Console.Write("Enter the path to your .txt or .docx file (or 'exit' to quit): ");
 
         filePath = Console.ReadLine() ?? "";
         filePath = filePath.Trim().Trim('"');
@@ -74,15 +74,19 @@ while (true)
     PrintMatches("*Public Phrases - Công khai (nội dung)", result.PublicMatches);
     PrintMatches("*Public Context - Công khai (ngữ cảnh)", result.PublicContextMatches);
     PrintMatches("*Legal Document Indicators - Chỉ báo tài liệu pháp lý", result.LegalDocMatches);
-    PrintMatches("*Internal - Nội bộ", result.InternalMatches);
-    PrintMatches("*Internal Topic Mentions - Chủ đề nội bộ", result.InternalTopicMatches);
-    PrintMatches("*Confidential - Bảo mật", result.ConfidentialMatches);
-    PrintMatches("*Confidential Topic Mentions - Chủ đề bảo mật", result.ConfidentialTopicMatches);
-    PrintMatches("*Restricted - Hạn chế", result.RestrictedMatches);
-    PrintMatches("*Restricted Personal Identifiers", result.RestrictedIdMatches);
 
-    PrintMatches("*Possible ID", result.PossibleIdMatches);
-    PrintMatches("*Possible Passwords", result.PossiblePasswordMatches);
+    PrintMatches("*Internal - Nội bộ", result.InternalMatches);
+    PrintMatches("*Internal Topic Mentions - Chủ đề có thể nội bộ", result.InternalTopicMatches);
+
+    PrintMatches("*Confidential - Bảo mật", result.ConfidentialMatches);
+    PrintMatches("*Confidential Topic Mentions - Chủ đề có thể bảo mật", result.ConfidentialTopicMatches);
+
+    PrintMatches("*Restricted - Hạn chế", result.RestrictedMatches);
+    PrintMatches("*Restricted Topic Mentions - Chủ đề có thể hạn chế", result.RestrictedTopicMatches);
+    PrintMatches("*Restricted ID - Mã định danh bảo mật", result.RestrictedIdMatches);
+
+    PrintMatches("*Possible ID - Có thể có mã định danh", result.PossibleIdMatches);
+    PrintMatches("*Possible Passwords - Có thể có mật khẩu", result.PossiblePasswordMatches);
 
     Console.WriteLine("\nAll done!");
     #endregion
