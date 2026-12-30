@@ -1,26 +1,26 @@
-FileName,ExpectedLevel
-Public/pub01.txt,PUBLIC
-Public/pub02.txt,PUBLIC
-Public/pub03.txt,PUBLIC
-Public/pub04.txt,PUBLIC
-Public/pub05.txt,PUBLIC
+FileName,ExpectedLevel, Reason
+Public/pub01.txt,PUBLIC,Thông cáo báo chí
+Public/pub02.txt,PUBLIC,Báo cáo công khai
+Public/pub03.txt,PUBLIC,Thông báo công khai
+Public/pub04.txt,PUBLIC,Tài liệu giới thiệu sản phẩm
+Public/pub05.txt,PUBLIC,Nghị định
 
-Internal/int01.txt,INTERNAL
-Internal/int02.txt,INTERNAL
-Internal/int03.txt,INTERNAL
-Internal/int04.txt,INTERNAL
-Internal/int05.txt,INTERNAL
+Internal/int01.txt,INTERNAL,Tài liệu nội bộ
+Internal/int02.txt,INTERNAL,Biên bản họp nội bộ
+Internal/int03.txt,INTERNAL,Thông báo chỉ lưu hành nội bộ
+Internal/int04.txt,INTERNAL,Tài liệu nội bộ
+Internal/int05.txt,INTERNAL,Tài liệu nội bộ
 
-Confidential/con01.txt,CONFIDENTIAL
-Confidential/con02.txt,CONFIDENTIAL
-Confidential/con03.txt,CONFIDENTIAL
-Confidential/con04.txt,CONFIDENTIAL
-Confidential/con05.txt,CONFIDENTIAL
+Confidential/con01.txt,CONFIDENTIAL,Thông tin nhân sự
+Confidential/con02.txt,CONFIDENTIAL,Thông tin liên hệ khách hàng
+Confidential/con03.txt,CONFIDENTIAL,Giá nhà cung cấp
+Confidential/con04.txt,CONFIDENTIAL,Dự báo tài chính 
+Confidential/con05.txt,CONFIDENTIAL,Thông tin lương
 
-Restricted/res01.txt,RESTRICTED
-Restricted/res02.txt,RESTRICTED
-Restricted/res03.txt,RESTRICTED
-Restricted/res04.txt,RESTRICTED
-Restricted/res05.txt,RESTRICTED
-Restricted/res06.txt,RESTRICTED
-Restricted/res07.txt,RESTRICTED
+Restricted/res01.txt,RESTRICTED,Mật khẩu
+Restricted/res02.txt,RESTRICTED,Số CCCD
+Restricted/res03.txt,RESTRICTED,Số hộ chiếu
+Restricted/res04.txt,RESTRICTED,Tên bệnh nhân và chẩn đoán
+Restricted/res05.txt,RESTRICTED,Số thẻ thanh toán
+Restricted/res06.txt,RESTRICTED,Mật khẩu
+Restricted/res07.txt,RESTRICTED,Số hộ chiếu

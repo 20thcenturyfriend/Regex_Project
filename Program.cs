@@ -170,16 +170,18 @@ static void RunEvaluation(Classifier classifier)
     {
         Console.Write("\nEnter the path to labels.csv (in TestDatasets folder) (or 'exit' to quit): ");
         csvPath = (Console.ReadLine() ?? "").Trim().Trim('"');
+
+        if (csvPath.Equals("exit", StringComparison.OrdinalIgnoreCase))
+            return;
+
         if (File.Exists(csvPath))
             break;
-        else if (csvPath.Equals("exit", StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
+
         Console.WriteLine("Error: Cannot find file x_x Try again");
     }
 
     string datasetFolder = Path.GetDirectoryName(Path.GetFullPath(csvPath))!;
+
     string[] labels =
     {
         "PUBLIC",
@@ -199,40 +201,74 @@ static void RunEvaluation(Classifier classifier)
     {
         if (string.IsNullOrWhiteSpace(line))
             continue;
+
         string[] parts = line.Split(',', 3);
+
+        if (parts.Length < 3)
+        {
+            Console.WriteLine("Invalid CSV row: " + line);
+            continue;
+        }
+
         string file = parts[0].Trim().Trim('"');
         string expected = parts[1].Trim().Trim('"').ToUpperInvariant();
-        string filePath = Path.Combine(datasetFolder, file);
+        string reason = parts[2].Trim().Trim('"');
 
+        if (!labels.Contains(expected))
+        {
+            Console.WriteLine($"Invalid expected label for {file}: {expected}");
+            continue;
+        }
+        string filePath = Path.Combine(datasetFolder, file);
         if (!File.Exists(filePath))
         {
             Console.WriteLine($"File not found x_x: {file}");
             continue;
         }
-        string documentText = ReadDocumentText(filePath);
-        documentText = documentText.Normalize(NormalizationForm.FormC);
-        ClassificationResult result = classifier.Classify(documentText);
-        string actual = NormalizeLevel(result.Level);
-        int expectedIndex = Array.IndexOf(labels, expected);
-        int actualIndex = Array.IndexOf(labels, actual);
-        bool ok = actual == expected;
-        if (ok)
-            correct++;
-        total++;
-        confusionMatrix[expectedIndex, actualIndex]++;
-        Console.WriteLine($"{(ok ? "o" : "x")} {file}: dự đoán {expected}, kết quả {actual}");
+        try
+        {
+            string documentText = ReadDocumentText(filePath);
+            documentText = documentText.Normalize(NormalizationForm.FormC);
+
+            ClassificationResult result = classifier.Classify(documentText);
+            string actual = NormalizeLevel(result.Level);
+
+            int expectedIndex = Array.IndexOf(labels, expected);
+            int actualIndex = Array.IndexOf(labels, actual);
+
+            if (actualIndex < 0)
+            {
+                Console.WriteLine($"Invalid prediction for {file}: {result.Level}");
+                continue;
+            }
+            bool ok = actual == expected;
+            if (ok)
+                correct++;
+            total++;
+            confusionMatrix[expectedIndex, actualIndex]++;
+
+            Console.WriteLine(
+                $"{(ok ? "✓" : "✗")} {file}: mong {expected}, ra {actual}");
+
+            if (!ok)
+                Console.WriteLine($"  Reason: {reason}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error processing {file}: {ex.Message}");
+        }
     }
 
     Console.WriteLine("\n** KẾT QUẢ **");
 
     if (total == 0)
     {
-        Console.WriteLine("Không có tài liệu ┐(´ー｀)┌ ");
+        Console.WriteLine("Không có tài liệu ┐(´ー｀)┌");
         return;
     }
 
     Console.WriteLine($"Đúng {correct}/{total} = {100.0 * correct / total:F0}%");
-    Console.Write("Dự đoán / Kết quả".PadRight(20));
+    Console.Write("Nhãn đúng / Dự đoán".PadRight(20));
 
     foreach (string label in labels)
         Console.Write(label.PadRight(15));
@@ -242,15 +278,14 @@ static void RunEvaluation(Classifier classifier)
     for (int row = 0; row < labels.Length; row++)
     {
         Console.Write(labels[row].PadRight(20));
-
         for (int col = 0; col < labels.Length; col++)
         {
             Console.Write(confusionMatrix[row, col].ToString().PadRight(15));
         }
-
         Console.WriteLine();
     }
 }
+
 static string NormalizeLevel(string level)
 {
     string cleaned = level.Replace("*", "").Trim();
