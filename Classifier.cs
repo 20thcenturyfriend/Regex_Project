@@ -96,7 +96,7 @@ namespace RegexTest
             healthRecordPattern = new Regex(@"\b(?:bệnh\s+nhân|họ\s+tên\s+bệnh\s+nhân)\s*[:：]?\s*" + @"(?![.…*_\-])[^ \r\n][^\r\n]{0,80}?" + @"[\s\S]{0,300}?" + @"\b(?:chẩn\s+đoán|tiền\s+sử\s+bệnh|kết\s+quả\s+xét\s+nghiệm|phác\s+đồ\s+điều\s+trị)\s*[:：]\s*" + @"(?![.…*_\-])\S[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Detect official confidentiality stamps. Uppercase only!!
-            stampPattern = new Regex(@"(?m)^[ \t]*(?:TUYỆT[ \t]+MẬT|TỐI[ \t]+MẬT|MẬT)[ \t]*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            stampPattern = new Regex(@"(?m)^[ \t]*(?:TUYỆT[ \t]+MẬT|TỐI[ \t]+MẬT|MẬT)\b[^\r\n]*", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
             restrictedTopicPattern = new Regex(@"\b(?:hồ\s+sơ\s+sức\s+kh(?:ỏe|oẻ)|hồ\s+sơ\s+bệnh\s+án|dữ\s+liệu\s+y\s+tế|dữ\s+liệu\s+(?:sinh\s+học|nhận\s+dạng\s+sinh\s+trắc\s+học)|thông\s+tin\s+sinh\s+trắc\s+học|kh(?:óa|oá)\s+mã\s+hóa\s+riêng\s+tư)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             // Possible IDs and passwords that require further review
