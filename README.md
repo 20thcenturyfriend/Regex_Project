@@ -28,3 +28,7 @@ Chương trình hỗ trợ kiểm thử bằng dataset đã gán nhãn. File lab
 - So sánh nhãn dự đoán với nhãn đúng
 - Ghi nhận kết quả đúng hoặc sai
 - Tính tỷ lệ % phân loại chính xác 
+
+**Vấn đề còn gặp:
+- Dấu độ mật không được hiển thị một cách đều đặn. Có lần thử hiện, nhiều lần không
+> stampPattern = new Regex(@"(?m)^[ \t]*(?:TUYỆT[ \t]+MẬT|TỐI[ \t]+MẬT|MẬT)[ \t]*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
