@@ -1,0 +1,4 @@
+HƯỚNG DẪN BẢO MẬT MẬT KHẨU
+
+Người dùng nên tạo mật khẩu có độ dài tối thiểu 12 ký tự và kết hợp chữ hoa, chữ thường, số và ký tự đặc biệt
+Không sử dụng cùng một mật khẩu cho nhiều tài khoản.

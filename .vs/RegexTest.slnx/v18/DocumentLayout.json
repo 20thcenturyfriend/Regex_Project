@@ -3,16 +3,16 @@
   "WorkspaceRootPath": "D:\\GitHub\\Regex_Project\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|d:\\github\\regex_project\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|d:\\github\\regex_project\\classifier.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|solutionrelative:classifier.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|d:\\github\\regex_project\\testdatasets\\labels.csv||{8B382828-6202-11D1-8870-0000F87579D2}",
       "RelativeMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|solutionrelative:testdatasets\\labels.csv||{8B382828-6202-11D1-8870-0000F87579D2}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|d:\\github\\regex_project\\classifier.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|solutionrelative:classifier.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|d:\\github\\regex_project\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E627E51D-5A40-BE56-5615-86A6D9F900B4}|RegexTest.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,17 +22,17 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
               "Title": "Classifier.cs",
               "DocumentMoniker": "D:\\GitHub\\Regex_Project\\Classifier.cs",
               "RelativeDocumentMoniker": "Classifier.cs",
               "ToolTip": "D:\\GitHub\\Regex_Project\\Classifier.cs",
               "RelativeToolTip": "Classifier.cs",
-              "ViewState": "AgIAAH0AAAAAAAAAAAAuwFwAAAAZAAAAAAAAAA==",
+              "ViewState": "AgIAAJUAAAAAAAAAAAAAAKsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-28T02:19:12.378Z",
               "IsPinned": true,
@@ -51,7 +51,7 @@
               "RelativeDocumentMoniker": "TestDatasets\\labels.csv",
               "ToolTip": "D:\\GitHub\\Regex_Project\\TestDatasets\\labels.csv",
               "RelativeToolTip": "TestDatasets\\labels.csv",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAoAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002120|",
               "WhenOpened": "2026-12-30T02:01:27.521Z",
               "EditorCaption": "",
@@ -59,13 +59,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\GitHub\\Regex_Project\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
               "ToolTip": "D:\\GitHub\\Regex_Project\\Program.cs",
               "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAIwAAAAAAAAAAAA/wKUAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAPoAAABAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-21T07:59:23.271Z",
               "EditorCaption": "",

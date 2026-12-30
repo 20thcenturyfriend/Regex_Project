@@ -162,7 +162,15 @@ namespace RegexTest
             var paymentCardMatches = paymentCardPattern.Matches(text).Cast<Match>().Where(m => IsLuhnValid(m.Value)).ToList();
             var passportMatches = passportPattern.Matches(text);
             var stampMatches = stampPattern.Matches(text);
-            
+
+            Console.WriteLine("DEBUG - Stamp matches found: " + stampMatches.Count);
+
+            foreach (Match match in stampMatches)
+            {
+                Console.WriteLine("DEBUG - Matched stamp: [" + match.Value + "]");
+            }
+
+
             var possibleIdMatches = possibleIdPattern.Matches(text);
             var possiblePasswordMatches = possiblePasswordPattern.Matches(text);
 

@@ -1,2 +1,6 @@
-BẢNG THÔNG TIN NHÂN SỰ
-Mức lương của John Smith: 25000000 VND
+HỒ SƠ NHÂN SỰ
+
+Lương và phúc lợi của nhân viên được ghi trong hồ sơ này
+Họ tên: Ringo Starr
+Mức lương: 18000000 VND
+
