@@ -1,2 +1,2 @@
 THÔNG TIN KHÁCH HÀNG
-Email khách hàng: customer01@example.test
+Email khách hàng: randomemail@email.test

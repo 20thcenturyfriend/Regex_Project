@@ -10,7 +10,6 @@ using static NPOI.SS.Format.CellNumberFormatter;
 
 namespace RegexTest
 {
-
     // Stores the classification result and all detected indicators
     public class ClassificationResult
     {
@@ -118,7 +117,7 @@ namespace RegexTest
             return isUrl || isDocReference;
         }
 
-        // Remove spaces and hyphens. Check that the number contains exactly 16 digits. Apply the Luhn algorithm calc and return true only if valid
+        // For payment card. Remove spaces and hyphens. Check that the number contains exactly 16 digits. Apply the Luhn algorithm calc and return true only if valid
         private bool IsLuhnValid(string cardNumber)
         {
             string digits = Regex.Replace(cardNumber, @"\D", "");

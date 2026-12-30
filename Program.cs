@@ -109,7 +109,7 @@ while (true)
     PrintMatches("*>> Possible ID - Có thể có mã định danh", result.PossibleIdMatches);
     PrintMatches("*>> Possible Passwords - Có thể có mật khẩu", result.PossiblePasswordMatches);
 
-    Console.WriteLine("\nAll done!");
+    Console.WriteLine("\nAll done");
     #endregion
 
     // Ask whether the user wants to analyse another file
@@ -170,10 +170,14 @@ static void RunEvaluation(Classifier classifier)
     string csvPath;
     while (true)
     {
-        Console.Write("\nEnter the path to labels.csv (in TestDatasets folder): ");
+        Console.Write("\nEnter the path to labels.csv (in TestDatasets folder) (or 'exit' to quit): ");
         csvPath = (Console.ReadLine() ?? "").Trim().Trim('"');
         if (File.Exists(csvPath))
             break;
+        else if (csvPath.Equals("exit", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
         Console.WriteLine("Error: Cannot find file x_x Try again");
     }
 
@@ -207,28 +211,18 @@ static void RunEvaluation(Classifier classifier)
             Console.WriteLine($"File not found x_x: {file}");
             continue;
         }
-
         string documentText = ReadDocumentText(filePath);
         documentText = documentText.Normalize(NormalizationForm.FormC);
-
         ClassificationResult result = classifier.Classify(documentText);
         string actual = NormalizeLevel(result.Level);
-
         int expectedIndex = Array.IndexOf(labels, expected);
         int actualIndex = Array.IndexOf(labels, actual);
-
-        if (actualIndex < 0)
-        {
-            Console.WriteLine($"Invalid prediction for {file}: {result.Level}");
-            continue;
-        }
-
         bool ok = actual == expected;
         if (ok)
             correct++;
         total++;
         confusionMatrix[expectedIndex, actualIndex]++;
-        Console.WriteLine($"{(ok ? "O" : "X")} {file}: dự đoán {expected}, kết quả {actual}");
+        Console.WriteLine($"{(ok ? "o" : "x")} {file}: dự đoán {expected}, kết quả {actual}");
     }
 
     Console.WriteLine("\n** KẾT QUẢ **");

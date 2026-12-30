@@ -1,3 +1,3 @@
-TÀI LIỆU LƯU HÀNH NỘI BỘ
-Dành cho cán bộ nhân viên.
-Hướng dẫn sử dụng hệ thống quản lý công việc.
+TÀI LIỆU NỘI BỘ
+Thông báo cho nhân viên về việc cập nhật quy trình chấm công
+Không bao gồm dữ liệu lương hoặc thông tin cá nhân cụ thể

@@ -1,2 +1,2 @@
 LƯU HÀNH NỘI BỘ
-Quy trình nội bộ về việc tiếp nhận và xử lý yêu cầu hỗ trợ.
+Quy trình nội bộ về việc tiếp nhận và xử lý yêu cầu hỗ trợ
