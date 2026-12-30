@@ -52,7 +52,6 @@ namespace RegexTest
         private readonly Regex paymentCardPattern;
         private readonly Regex passportPattern;
         private readonly Regex stampPattern;
-
         private readonly Regex possibleIdPattern;
         private readonly Regex possiblePasswordPattern;
 
@@ -163,20 +162,11 @@ namespace RegexTest
             var passportMatches = passportPattern.Matches(text);
             var stampMatches = stampPattern.Matches(text);
 
-            Console.WriteLine("DEBUG - Stamp matches found: " + stampMatches.Count);
-
-            foreach (Match match in stampMatches)
-            {
-                Console.WriteLine("DEBUG - Matched stamp: [" + match.Value + "]");
-            }
-
-
             var possibleIdMatches = possibleIdPattern.Matches(text);
             var possiblePasswordMatches = possiblePasswordPattern.Matches(text);
 
             var publicMatches = publicPattern.Matches(text).Cast<Match>().Concat(publicSourceMatches.Cast<Match>()).Concat(legalDocMatches.Cast<Match>()).ToList();
             var restrictedMatches = credentialMatches.Cast<Match>().Concat(privateKeyMatches.Cast<Match>()).Concat(healthRecordMatches.Cast<Match>()).Concat(resIdMatches.Cast<Match>()).Concat(paymentCardMatches.Cast<Match>()).Concat(passportMatches.Cast<Match>()).ToList();
-
 
             result.PublicMatches = publicMatches.Select(m => m.Value).ToList();
 

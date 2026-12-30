@@ -22,6 +22,7 @@ Restricted/res02.txt,RESTRICTED,Có số CCCD
 Restricted/res03.txt,RESTRICTED,Có số hộ chiếu
 Restricted/res04.txt,RESTRICTED,Có tên bệnh nhân và chẩn đoán
 Restricted/res05.txt,RESTRICTED,Có số thẻ thanh toán
+Restricted/res06.txt,RESTRICTED,Đóng dấu độ mật
 
 Unclassified/unc01.txt,UNCLASSIFIED,Nhắc đến bảo mật mật khẩu nhưng không chứa mật khẩu thật
 Unclassified/unc02.txt,UNCLASSIFIED,Nhắc đến thông tin và bảo mật thẻ thanh toán nhưng không chứa số thẻ thực thực tế
