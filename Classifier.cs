@@ -15,7 +15,7 @@ namespace RegexTest
     {
         public string Level { get; set; } = "";
         public List<string> PublicMatches { get; set; } = new();
-        public List<string> PublicContextMatches { get; set; } = new();
+        public List<string> PublicSourceMatches { get; set; } = new();
         public List<string> LegalDocMatches { get; set; } = new();
         public List<string> InternalMatches { get; set; } = new();
         public List<string> InternalTopicMatches { get; set; } = new(); // 'Topic matches' are for terms that require review. Will NOT trigger a classification
@@ -36,7 +36,7 @@ namespace RegexTest
     {
         // Regex patterns
         private readonly Regex publicPattern;
-        private readonly Regex publicContextPattern;
+        private readonly Regex publicSourcePattern;
         private readonly Regex legalDocPattern;
         private readonly Regex internalTopicPattern;
         private readonly Regex internalPattern;
@@ -61,7 +61,7 @@ namespace RegexTest
             // Public
             publicPattern = new Regex(@"\b(?:thông\s+cáo\s+báo\s+chí|thông\s+báo\s+công\s+khai|báo\s+cáo\s+(?:đã\s+công\s+bố|công\s+khai)|tài\s+liệu\s+giới\s+thiệu\s+sản\s+phẩm|công\s+bố\s+rộng\s+rãi|đăng\s+tải\s+rộng\s+rãi|được\s+phê\s+duyệt\s+công\s+bố|phát\s+hành\s+công\s+khai)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            publicContextPattern = new Regex(@"\b(?:Cổng\s+(?:TTĐT|thông\s+tin\s+điện\s+tử|dịch vụ công)|Công\s+báo|TTXVN|Báo\s+Nhân\s+Dân|Báo\s+điện\s+tử|Website\s+chính\s+thức)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            publicSourcePattern = new Regex(@"\b(?:Cổng\s+(?:TTĐT|thông\s+tin\s+điện\s+tử|dịch vụ công)|Công\s+báo|TTXVN|Báo\s+Nhân\s+Dân|Báo\s+điện\s+tử|Website\s+chính\s+thức)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             legalDocPattern = new Regex(@"(?im)^[ \t]*(?:[-•][ \t]*)?(?:NGHỊ[ \t]+ĐỊNH|QUYẾT[ \t]+ĐỊNH|THÔNG[ \t]+TƯ|NGHỊ[ \t]+QUYẾT|CHỈ[ \t]+THỊ|LUẬT)\b[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
@@ -96,7 +96,7 @@ namespace RegexTest
             // Detect a patient record
             healthRecordPattern = new Regex(@"\b(?:bệnh\s+nhân|họ\s+tên\s+bệnh\s+nhân)\s*[:：]?\s*" + @"(?![.…*_\-])[^ \r\n][^\r\n]{0,80}?" + @"[\s\S]{0,300}?" + @"\b(?:chẩn\s+đoán|tiền\s+sử\s+bệnh|kết\s+quả\s+xét\s+nghiệm|phác\s+đồ\s+điều\s+trị)\s*[:：]\s*" + @"(?![.…*_\-])\S[^\r\n]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
-            // Detect official confidentiality stamps. Uppercase only
+            // Detect official confidentiality stamps. Uppercase only!!
             stampPattern = new Regex(@"(?m)^[ \t]*(?:TUYỆT[ \t]+MẬT|TỐI[ \t]+MẬT|MẬT)[ \t]*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
 
             restrictedTopicPattern = new Regex(@"\b(?:hồ\s+sơ\s+sức\s+kh(?:ỏe|oẻ)|hồ\s+sơ\s+bệnh\s+án|dữ\s+liệu\s+y\s+tế|dữ\s+liệu\s+(?:sinh\s+học|nhận\s+dạng\s+sinh\s+trắc\s+học)|thông\s+tin\s+sinh\s+trắc\s+học|kh(?:óa|oá)\s+mã\s+hóa\s+riêng\s+tư)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
@@ -145,24 +145,16 @@ namespace RegexTest
         {
             var result = new ClassificationResult();
 
-            // Detect public doc context
-            var publicContext = publicContextPattern.Matches(text);
-            var legalDoc = legalDocPattern.Matches(text);
-            var publicMatches = publicPattern.Matches(text);
-
-            result.PublicContextMatches = publicContext.Cast<Match>().Select(m => m.Value).ToList();
-            result.LegalDocMatches = legalDoc.Cast<Match>().Select(m => m.Value).ToList();
-
-            // Detect weak topic indicators
+            var publicSourceMatches = publicSourcePattern.Matches(text);
+            var legalDocMatches = legalDocPattern.Matches(text);
+           
             var internalTopics = internalTopicPattern.Matches(text);
             var confidentialTopics = confidentialTopicPattern.Matches(text);
             var restrictedTopics = restrictedTopicPattern.Matches(text);
 
-            // Detect stronger indicators
             var confidentialMatches = confidentialPattern.Matches(text);
             var internalMatches = internalPattern.Matches(text);
 
-            // Detect restriceted indicators
             var credentialMatches = credentialPattern.Matches(text);
             var privateKeyMatches = privateKeyPattern.Matches(text);
             var resIdMatches = resIdPattern.Matches(text);
@@ -174,10 +166,11 @@ namespace RegexTest
             var possibleIdMatches = possibleIdPattern.Matches(text);
             var possiblePasswordMatches = possiblePasswordPattern.Matches(text);
 
-            // Combine restricted indicators
+            var publicMatches = publicPattern.Matches(text).Cast<Match>().Concat(publicSourceMatches.Cast<Match>()).Concat(legalDocMatches.Cast<Match>()).ToList();
             var restrictedMatches = credentialMatches.Cast<Match>().Concat(privateKeyMatches.Cast<Match>()).Concat(healthRecordMatches.Cast<Match>()).Concat(resIdMatches.Cast<Match>()).Concat(paymentCardMatches.Cast<Match>()).Concat(passportMatches.Cast<Match>()).ToList();
 
-            result.PublicMatches = publicMatches.Cast<Match>().Select(m => m.Value).ToList();
+
+            result.PublicMatches = publicMatches.Select(m => m.Value).ToList();
 
             result.InternalTopicMatches = internalTopics.Cast<Match>().Select(m => m.Value).ToList();
             result.ConfidentialTopicMatches = confidentialTopics.Cast<Match>().Select(m => m.Value).ToList();
@@ -194,7 +187,7 @@ namespace RegexTest
             result.PossibleIdMatches = possibleIdMatches.Cast<Match>().Where(possible => !resIdMatches.Cast<Match>().Any(confirmed => possible.Index < confirmed.Index + confirmed.Length && possible.Index + possible.Length > confirmed.Index)).Select(m => "[Có khả năng xuất hiện mã định danh bảo mật]").ToList();
 
             // Determine sensitivity level
-            if (restrictedMatches.Count > 0 || resIdMatches.Count > 0 || paymentCardMatches.Count > 0 || passportMatches.Cast<Match>().Any() || stampMatches.Count > 0)
+            if (restrictedMatches.Count > 0 || stampMatches.Count > 0)
             {
                 result.Level = "**RESTRICTED - HẠN CHẾ**";
             }
@@ -206,7 +199,7 @@ namespace RegexTest
             {
                 result.Level = "**INTERNAL - NỘI BỘ**";
             }
-            else if (publicMatches.Count > 0 || publicContext.Count > 0 && legalDoc.Count > 0)
+            else if (publicMatches.Count > 0)
             {
                 result.Level = "**PUBLIC - CÔNG KHAI**";
             }

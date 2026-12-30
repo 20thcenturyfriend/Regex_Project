@@ -92,22 +92,20 @@ while (true)
     Console.WriteLine("\nSuggested Sensitivity Level - Mức độ nhạy cảm được đề xuất: " + result.Level);
     Console.WriteLine("\nDetected Content Indicators - Chỉ số phân loại:");
 
-    PrintMatches("*Public Phrases - Công khai (nội dung)", result.PublicMatches);
-    PrintMatches("*Public Context - Công khai (ngữ cảnh)", result.PublicContextMatches);
-    PrintMatches("*Legal Document Indicators - Chỉ báo tài liệu pháp lý", result.LegalDocMatches);
+    PrintMatches("*Public - Công khai", result.PublicMatches);
 
     PrintMatches("*Internal - Nội bộ", result.InternalMatches);
-    PrintMatches("*>> Internal Topic Mentions - Chủ đề có thể nội bộ", result.InternalTopicMatches);
+    PrintMatches("!! Internal Topic Mentions - Chủ đề có thể nội bộ", result.InternalTopicMatches);
 
     PrintMatches("*Confidential - Bảo mật", result.ConfidentialMatches);
-    PrintMatches("*>> Confidential Topic Mentions - Chủ đề có thể bảo mật", result.ConfidentialTopicMatches);
+    PrintMatches("!! Confidential Topic Mentions - Chủ đề có thể bảo mật", result.ConfidentialTopicMatches);
 
     PrintMatches("*Restricted - Hạn chế", result.RestrictedMatches);
     PrintMatches("*Confidentiality Stamp - Dấu độ mật", result.StampMatches);
-    PrintMatches("*>> Restricted Topic Mentions - Chủ đề có thể hạn chế", result.RestrictedTopicMatches);
+    PrintMatches("!! Restricted Topic Mentions - Chủ đề có thể hạn chế", result.RestrictedTopicMatches);
 
-    PrintMatches("*>> Possible ID - Có thể có mã định danh", result.PossibleIdMatches);
-    PrintMatches("*>> Possible Passwords - Có thể có mật khẩu", result.PossiblePasswordMatches);
+    PrintMatches(">> Possible ID - Có thể có mã định danh", result.PossibleIdMatches);
+    PrintMatches(">> Possible Passwords - Có thể có mật khẩu", result.PossiblePasswordMatches);
 
     Console.WriteLine("\nAll done");
     #endregion
