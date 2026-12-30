@@ -105,21 +105,20 @@ while (true)
 }
 
 // Display detected matches
-static void PrintMatches(string category, System.Collections.Generic.IEnumerable<string> matches)
+static void PrintMatches(string category, IEnumerable<string> matches)
 {
-    var matchList = matches.ToList();
+    var groupedMatches = matches.GroupBy(m => m, StringComparer.OrdinalIgnoreCase).Select(g => new { Match = g.First(), Count = g.Count() }).OrderByDescending(g => g.Count).ThenBy(g => g.Match).ToList();
     Console.WriteLine("\n" + category + ":");
-    if (matchList.Count == 0)
+    if (groupedMatches.Count == 0)
     {
         Console.WriteLine("- N/A");
+        return;
     }
-    else
+    foreach (var group in groupedMatches)
     {
-        foreach (string match in matchList)
-        {
-            Console.WriteLine("- " + match);
-        }
+        Console.WriteLine($"- {group.Match} ({group.Count} kết quả)");
     }
+    Console.WriteLine($">>> Tổng {groupedMatches.Sum(g => g.Count)} kết quả");
 }
 
 // Read supported document formats

@@ -10,12 +10,6 @@ using static NPOI.SS.Format.CellNumberFormatter;
 
 namespace RegexTest
 {
-    // Things to be done:
-    // - Combine the restricted indicators if possible
-    // - Explanation for Public matches/context/legal matches
-    // - Group duplicate matches
-    // - Test datasets
-    // - Readme update
 
     // Stores the classification result and all detected indicators
     public class ClassificationResult
