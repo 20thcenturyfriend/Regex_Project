@@ -11,6 +11,27 @@ Console.InputEncoding = Encoding.UTF8;
 
 // Create the classifier once, then reuse for each doc
 Classifier classifier = new Classifier();
+
+Console.WriteLine("Choose (1/2):");
+Console.WriteLine("1 - Analyze single document");
+Console.WriteLine("2 - Run auto evaluation");
+Console.WriteLine("Anything else - Exit");
+
+string mode = Console.ReadLine() ?? "";
+
+if (mode == "2")
+{
+    RunEvaluation(classifier);
+    return;
+}
+
+else if (mode != "1")
+{
+    Console.WriteLine("Shutting down...");
+    return;
+}
+
+// Analyze single doc
 while (true)
 {
     #region Input file
@@ -82,9 +103,6 @@ while (true)
     PrintMatches("*>> Confidential Topic Mentions - Chủ đề có thể bảo mật", result.ConfidentialTopicMatches);
 
     PrintMatches("*Restricted - Hạn chế", result.RestrictedMatches);
-    //PrintMatches("*Restricted ID - Mã định danh bảo mật", result.RestrictedIdMatches);
-    //PrintMatches("*Restricted Payment Card - Số thẻ thanh toán bảo mật", result.PaymentCardMatches);
-    //PrintMatches("*Restricted Passport ID - Số hộ chiếu bảo mật", result.PassportMatches);
     PrintMatches("*Confidentiality Stamp - Dấu độ mật", result.StampMatches);
     PrintMatches("*>> Restricted Topic Mentions - Chủ đề có thể hạn chế", result.RestrictedTopicMatches);
 
@@ -140,4 +158,110 @@ static string ReadDocumentText(string filePath)
         return extractor.Text;
     }
     throw new NotSupportedException("File format not supported");
+}
+
+// Auto eval:
+// Read labels.csv. Gets each document's filename and expected classification
+// Read and classify the document. Use the same reader and classifier as manual mode
+// Compare expected and predicted outcome labels
+
+static void RunEvaluation(Classifier classifier)
+{
+    string csvPath;
+    while (true)
+    {
+        Console.Write("\nEnter the path to labels.csv (in TestDatasets folder): ");
+        csvPath = (Console.ReadLine() ?? "").Trim().Trim('"');
+        if (File.Exists(csvPath))
+            break;
+        Console.WriteLine("Error: Cannot find file x_x Try again");
+    }
+
+    string datasetFolder = Path.GetDirectoryName(Path.GetFullPath(csvPath))!;
+    string[] labels =
+    {
+        "PUBLIC",
+        "INTERNAL",
+        "CONFIDENTIAL",
+        "RESTRICTED",
+        "UNCLASSIFIED"
+    };
+
+    int correct = 0;
+    int total = 0;
+
+    // Rows = expected labels, columns = predicted labels
+    int[,] confusionMatrix = new int[labels.Length, labels.Length];
+
+    foreach (string line in File.ReadLines(csvPath).Skip(1))
+    {
+        if (string.IsNullOrWhiteSpace(line))
+            continue;
+        string[] parts = line.Split(',', 3);
+        string file = parts[0].Trim().Trim('"');
+        string expected = parts[1].Trim().Trim('"').ToUpperInvariant();
+        string filePath = Path.Combine(datasetFolder, file);
+
+        if (!File.Exists(filePath))
+        {
+            Console.WriteLine($"File not found x_x: {file}");
+            continue;
+        }
+
+        string documentText = ReadDocumentText(filePath);
+        documentText = documentText.Normalize(NormalizationForm.FormC);
+
+        ClassificationResult result = classifier.Classify(documentText);
+        string actual = NormalizeLevel(result.Level);
+
+        int expectedIndex = Array.IndexOf(labels, expected);
+        int actualIndex = Array.IndexOf(labels, actual);
+
+        if (actualIndex < 0)
+        {
+            Console.WriteLine($"Invalid prediction for {file}: {result.Level}");
+            continue;
+        }
+
+        bool ok = actual == expected;
+        if (ok)
+            correct++;
+        total++;
+        confusionMatrix[expectedIndex, actualIndex]++;
+        Console.WriteLine($"{(ok ? "O" : "X")} {file}: dự đoán {expected}, kết quả {actual}");
+    }
+
+    Console.WriteLine("\n** KẾT QUẢ **");
+
+    if (total == 0)
+    {
+        Console.WriteLine("Không có tài liệu ┐(´ー｀)┌ ");
+        return;
+    }
+
+    Console.WriteLine($"Đúng {correct}/{total} = {100.0 * correct / total:F0}%");
+    Console.Write("Dự đoán / Kết quả".PadRight(20));
+
+    foreach (string label in labels)
+        Console.Write(label.PadRight(15));
+
+    Console.WriteLine();
+
+    for (int row = 0; row < labels.Length; row++)
+    {
+        Console.Write(labels[row].PadRight(20));
+
+        for (int col = 0; col < labels.Length; col++)
+        {
+            Console.Write(confusionMatrix[row, col].ToString().PadRight(15));
+        }
+
+        Console.WriteLine();
+    }
+}
+static string NormalizeLevel(string level)
+{
+    string cleaned = level.Replace("*", "").Trim();
+
+    return cleaned.Split(' ')[0].ToUpperInvariant();
 }

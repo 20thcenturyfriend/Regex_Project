@@ -188,9 +188,6 @@ namespace RegexTest
             result.ConfidentialMatches = confidentialMatches.Cast<Match>().Select(m => m.Value).ToList();
             
             result.RestrictedMatches = credentialMatches.Cast<Match>().Select(m => "[Phát hiện thông tin đăng nhập bảo mật]").Concat(privateKeyMatches.Cast<Match>().Select(m => "[Phát hiện khóa riêng tư bảo mật]")).Concat(healthRecordMatches.Cast<Match>().Select(m => "[Phát hiện hồ sơ sức khỏe]")).Concat(resIdMatches.Cast<Match>().Select(m => "[Phát hiện định danh cá nhân bảo mật]")).Concat(paymentCardMatches.Select(_ => "[Phát hiện số thẻ thanh toán bảo mật]")).Concat(passportMatches.Cast<Match>().Select(_ => "[Phát hiện số hộ chiếu bảo mật]")).ToList();
-            //result.RestrictedIdMatches = resIdMatches.Cast<Match>().Select(m => "[Phát hiện định danh cá nhân bảo mật]").ToList();
-            //result.PaymentCardMatches = paymentCardMatches.Select(_ => "[Phát hiện số thẻ thanh toán bảo mật]").ToList();
-            //result.PassportMatches = passportMatches.Cast<Match>().Select(_ => "[Phát hiện số hộ chiếu bảo mật]").ToList();
             result.StampMatches = stampMatches.Cast<Match>().Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
 
             // Filter possible passwords/IDs that overlap confirmed info + hide value

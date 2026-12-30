@@ -1,0 +1,2 @@
+THÔNG TIN KHÁCH HÀNG
+Email khách hàng: customer01@example.test

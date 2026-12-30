@@ -12,7 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="TestDatasets\" />
+    <Folder Include="TestDatasets\Internal\" />
+    <Folder Include="TestDatasets\Confidential\" />
+    <Folder Include="TestDatasets\Unclassified\" />
+    <Folder Include="TestDatasets\Restricted\" />
+    <Folder Include="TestDatasets\Public\" />
   </ItemGroup>
 
 </Project>
